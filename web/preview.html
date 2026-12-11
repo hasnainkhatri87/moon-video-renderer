@@ -2,47 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Moon · engine preview</title>
+<title>Moon · full video preview</title>
 <style>
   html, body { margin: 0; background: #07090f; color: #dfe6f2; font: 14px "Segoe UI", sans-serif; }
-  .wrap { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+  .wrap { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
   h1 { font: 600 20px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 2px; margin: 0 0 4px; }
-  p.sub { margin: 0 0 16px; color: #8d99ad; }
+  p.sub { margin: 0 0 14px; color: #8d99ad; }
+  .stage { position: relative; }
   canvas#out { width: 100%; aspect-ratio: 16/9; display: block; background: #000; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #sub { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; pointer-events: none; }
+  #sub span { background: rgba(0,0,0,.62); color: #fff; font: 500 22px "Segoe UI", sans-serif; padding: 4px 12px; border-radius: 6px; line-height: 1.6; box-decoration-break: clone; }
   .bar { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
   button { background: #1b2333; color: #fff; border: 1px solid #2c3850; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
-  button:hover { background: #24304a; }
+  button:hover { background: #24304a; } button.on { border-color: #ffcf5a; color: #ffcf5a; }
   input[type=range] { flex: 1; accent-color: #ffcf5a; }
-  #tc { font: 13px Consolas, monospace; color: #9fb0c8; min-width: 120px; text-align: right; }
+  #tc { font: 13px Consolas, monospace; color: #9fb0c8; min-width: 130px; text-align: right; }
   .chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .chips button { padding: 6px 12px; font-size: 13px; }
-  #fps { color: #6f7d93; font-size: 12px; margin-top: 8px; }
+  #info { color: #6f7d93; font-size: 12px; margin-top: 8px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>YOU STAYED FOR FOUR YEARS · ENGINE PREVIEW</h1>
-  <p class="sub">New cinematic engine: WebGL planet, bloom + grade + grain, parallax camera, rigged lit characters. Live render in the browser (the final video renders at 1080p/30).</p>
-  <canvas id="out" width="1920" height="1080"></canvas>
-  <div class="bar"><button id="play">❚❚ Pause</button><input id="seek" type="range" min="0" max="1000" value="0"><span id="tc">0.0 s</span></div>
+  <h1>YOU SIGNED UP FOR 6 MONTHS ON THE MOON · FULL PREVIEW</h1>
+  <p class="sub">The whole video, rendered live in your browser with the final voice, music and sound effects. Press Play for sound.</p>
+  <div class="stage"><canvas id="out" width="1920" height="1080"></canvas><div id="sub"></div></div>
+  <div class="bar"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="10000" value="0"><span id="tc">0:00</span><button id="cc" class="on">CC</button></div>
   <div class="chips" id="chips"></div>
-  <div id="fps"></div>
+  <div id="info"></div>
 </div>
 <script type="module">
   import { boot } from "./main.js";
   const out = document.getElementById("out");
-  const TL = await boot(out, new URLSearchParams(location.search).get("tl"));
-  let t = 0, playing = true, last = performance.now(), frames = 0, fpsT = last;
-  const seek = document.getElementById("seek"), tc = document.getElementById("tc"), btn = document.getElementById("play");
-  btn.onclick = () => { playing = !playing; btn.textContent = playing ? "❚❚ Pause" : "▶ Play"; };
-  seek.oninput = () => { t = seek.value / 1000 * TL.duration; };
-  const chips = document.getElementById("chips");
-  TL.shots.forEach(s => { const b = document.createElement("button"); b.textContent = s.s; b.onclick = () => { t = s.start + .01; }; chips.appendChild(b); });
+  const TL = await boot(out, new URLSearchParams(location.search).get("tl") || "timeline.json");
+  const au = new Audio("mix.m4a"); au.preload = "auto";
+  let t = 0, playing = false, last = performance.now(), frames = 0, fpsT = last, cc = true;
+  const $ = id => document.getElementById(id), seek = $("seek"), tc = $("tc"), btn = $("play"), subEl = $("sub");
+  const fmt = x => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
+  const go = x => { t = Math.max(0, Math.min(TL.duration - .01, x)); au.currentTime = t; };
+  btn.onclick = () => { playing = !playing; btn.textContent = playing ? "❚❚ Pause" : "▶ Play"; if (playing) { au.currentTime = t; au.play().catch(() => {}); } else au.pause(); };
+  $("cc").onclick = () => { cc = !cc; $("cc").classList.toggle("on", cc); };
+  seek.oninput = () => go(seek.value / 10000 * TL.duration);
+  window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); btn.onclick(); } if (e.code === "ArrowRight") go(t + 5); if (e.code === "ArrowLeft") go(t - 5); });
+  (TL.chapters || []).forEach(c => { const b = document.createElement("button"); b.textContent = fmt(c.t) + "  " + c.name; b.onclick = () => go(c.t + .05); $("chips").appendChild(b); });
+  // subtitles: sentence-timed from the narration segments
+  const lines = []; (TL.segs || []).forEach(s => { const parts = s.text.split(/(?<=[.!?])\s+/), tot = parts.reduce((a, p) => a + p.length, 0), d = s.end - s.v - .55; let c = s.v;
+    parts.forEach(p => { const dd = Math.max(.8, d * p.length / tot); lines.push([c, c + dd, p]); c += dd; }); });
+  let lastSub = "";
   function loop(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (playing) { t += dt; if (t >= TL.duration) t = 0; }
-    window.render(t); seek.value = t / TL.duration * 1000; tc.textContent = t.toFixed(1) + " / " + TL.duration.toFixed(0) + " s";
-    frames++; if (now - fpsT > 1000) { document.getElementById("fps").textContent = `preview ${frames} fps`; frames = 0; fpsT = now; }
+    if (playing) { t = !au.paused && au.readyState > 2 ? au.currentTime : t + dt; if (t >= TL.duration) { playing = false; btn.textContent = "▶ Play"; } }
+    window.render(t); seek.value = t / TL.duration * 10000; tc.textContent = fmt(t) + " / " + fmt(TL.duration);
+    const L = cc ? lines.find(l => t >= l[0] && t < l[1]) : null, s = L ? L[2] : "";
+    if (s !== lastSub) { subEl.innerHTML = s ? `<span>${s}</span>` : ""; lastSub = s; }
+    frames++; if (now - fpsT > 1000) { const sh = TL.shots.find(x => t >= x.start && t < x.end); $("info").textContent = `${frames} fps · shot ${sh ? sh.i + " " + sh.s : ""} · ${TL.shots.length} shots · space = play/pause, ←/→ = 5 s`; frames = 0; fpsT = now; }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);

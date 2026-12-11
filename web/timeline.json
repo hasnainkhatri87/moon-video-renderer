@@ -1996,5 +1996,87 @@
 "v": 1175.56,
 "text": "You came back anyway."
 }
+],
+"chapters": [
+{
+"t": 0,
+"name": "Cold open"
+},
+{
+"t": 46,
+"name": "Training and launch"
+},
+{
+"t": 129,
+"name": "Landing at Shackleton"
+},
+{
+"t": 236,
+"name": "The base"
+},
+{
+"t": 286,
+"name": "Ice, water and air"
+},
+{
+"t": 381,
+"name": "Moon dust"
+},
+{
+"t": 422,
+"name": "Day 71: the call"
+},
+{
+"t": 470,
+"name": "The Kessler Syndrome"
+},
+{
+"t": 545,
+"name": "The math of food"
+},
+{
+"t": 674,
+"name": "Calls with home"
+},
+{
+"t": 707,
+"name": "Year two: the moonquake"
+},
+{
+"t": 784,
+"name": "Making everything"
+},
+{
+"t": 821,
+"name": "When the quiet gets in"
+},
+{
+"t": 879,
+"name": "The radiation storm"
+},
+{
+"t": 902,
+"name": "Year three: the eclipse"
+},
+{
+"t": 956,
+"name": "Home on the Moon"
+},
+{
+"t": 1023,
+"name": "Year four: the gap"
+},
+{
+"t": 1065,
+"name": "Rescue"
+},
+{
+"t": 1106,
+"name": "Back on Earth"
+},
+{
+"t": 1161,
+"name": "One last fact"
+}
 ]
 }
