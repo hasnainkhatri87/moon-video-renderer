@@ -4,6 +4,7 @@ import { PAL, starfield, spaceBg, text, F, moduleInterior, lightCone, table, mug
 import { drawPlanet } from "./gl.js";
 import { person, pose, A, CREW, chair } from "./rig.js";
 import { infoBg } from "./scenes_info.js";
+import { lowerThird, head, glassCard, frame, fgDepth, CUR } from "./ui.js";
 
 const GOLD = "#ffcf5a", CYAN = "#7fd8ff", RED = "#ff5a4a", GREEN = "#6be38a", PINK = "#ff5fd2";
 const fadeIn = (t, t0, d = .5) => sstep(t0, t0 + d, t);
@@ -16,8 +17,7 @@ function interior(S, o = {}) {
   S.layer(2.2, g => { moduleInterior(g, { t: S.t, win: o.win, planets: S.planets, drawPlanet, key: o.key || "int", warm: o.warm }); if (o.dim) { g.fillStyle = `rgba(2,4,10,${o.dim})`; g.fillRect(-W, -H, W * 3, H * 3); } if (o.back) o.back(g); });
   if (o.cone !== false) S.layer(1.6, g => { const x = o.lx ?? W * .5; lightCone(g, x, 30, 240, 1000, H * .9, o.lc || "#ffd9a0", o.la ?? .1, S.t, 50); glow(g, x, 40, 280, o.lc || "#ffe2b0", .45 * (o.la ?? .1) / .1); });
 }
-function hud(g, t, a, l1, l2, col = GOLD) { const k = fadeIn(t, a); if (k <= 0) return; g.save(); g.globalAlpha = k; g.fillStyle = "rgba(5,8,16,.6)"; rr(g, 90, H - 190, 680, 110, 14); g.fill(); g.fillStyle = col; g.fillRect(90, H - 190, 6, 110);
-  text(g, l1, 120, H - 155, { size: 22, w: 400, align: "left", track: 5, col: "rgba(255,255,255,.75)" }); text(g, l2, 120, H - 113, { size: 40, w: 700, align: "left", col: "#fff" }); g.restore(); }
+const hud = (g, t, a, l1, l2, col = GOLD) => lowerThird(g, t, a, l1, l2, col);
 function monitor(g, x, y, w, h, fn, glowCol = "#7fb8ff") {
   g.fillStyle = "#0a0d14"; rr(g, x - 14, y - 14, w + 28, h + 28, 16); g.fill(); g.strokeStyle = "#3a4152"; g.lineWidth = 3; g.stroke();
   g.save(); rr(g, x, y, w, h, 6); g.clip(); fn(g, x, y, w, h); g.fillStyle = "rgba(255,255,255,.03)"; for (let yy = y; yy < y + h; yy += 4) g.fillRect(x, yy, w, 1); g.restore();

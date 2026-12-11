@@ -5,20 +5,8 @@ import { drawPlanet } from "./gl.js";
 import { person, A, CREW } from "./rig.js";
 
 const GOLD = "#ffcf5a", CYAN = "#7fd8ff", RED = "#ff5a4a", GREEN = "#6be38a";
-export function infoBg(g, t, hue = "#0b1324") {
-  g.fillStyle = lgrad(g, 0, 0, 0, H, [[0, "#0d1730"], [1, "#050811"]]); g.fillRect(-W, -H, W * 3, H * 3);
-  g.strokeStyle = "rgba(127,216,255,.05)"; g.lineWidth = 1;
-  for (let x = -W; x < W * 2; x += 60) { g.beginPath(); g.moveTo(x, -H); g.lineTo(x, H * 2); g.stroke(); }
-  for (let y = -H; y < H * 2; y += 60) { g.beginPath(); g.moveTo(-W, y); g.lineTo(W * 2, y); g.stroke(); }
-  glow(g, W * .5, H * .45, 900, "#2a5aa0", .18);
-  const R = rng(3); for (let i = 0; i < 50; i++) { const x = R() * W, y = (R() * H - t * (6 + R() * 10)) % H; g.fillStyle = `rgba(127,216,255,${.08 + R() * .15})`; g.fillRect(x, (y + H) % H, 2, 2); }
-}
-const head = (g, t, title, sub, a = 1) => {
-  const k = E.out5(inv(.1, 1.1, t)) * a;
-  text(g, title, 120, 110, { size: 50, w: 700, align: "left", track: 5, a: k });
-  if (sub) text(g, sub, 122, 160, { size: 22, w: 400, align: "left", track: 5, a: k * .7, col: CYAN });
-  g.fillStyle = rgba(GOLD, k); g.fillRect(122, 186, 80 * k, 3);
-};
+export { infoBg } from "./ui.js";
+import { infoBg, head, glassCard, frame, CUR } from "./ui.js";
 const pop = (t, t0, d = .5) => E.outBack(clamp((t - t0) / d));
 const fadeIn = (t, t0, d = .5) => sstep(t0, t0 + d, t);
 function arrow(g, x1, y1, x2, y2, k, col = GOLD) {
@@ -28,7 +16,7 @@ function arrow(g, x1, y1, x2, y2, k, col = GOLD) {
 }
 function iconCard(g, x, y, s, a, label, draw, col = CYAN) {
   if (a <= 0) return; g.save(); g.translate(x, y); g.scale(s * a, s * a); g.globalAlpha = clamp(a);
-  g.fillStyle = "rgba(14,24,44,.9)"; rr(g, -110, -110, 220, 220, 30); g.fill(); g.strokeStyle = rgba(col, .6); g.lineWidth = 2.5; g.stroke();
+  glassCard(g, -110, -110, 220, 220, 30, col);
   glow(g, 0, -10, 140, col, .12); draw(g);
   text(g, label, 0, 150, { size: 26, w: 600, track: 4 }); g.restore();
 }

@@ -5,7 +5,10 @@ import { SHOTS as BASE } from "./shots.js";
 import { INFO } from "./scenes_info.js";
 import { EXT } from "./scenes_ext.js";
 import { INT } from "./scenes_int.js";
+import { CUR, fgDepth, frame } from "./ui.js";
 const SHOTS = Object.assign({}, BASE, INFO, EXT, INT);
+// interiors that get an out-of-focus foreground for depth
+const FG = new Set(["galley", "commRoom", "treadmill", "youIntro", "lifeSupport", "quake", "printer", "washer", "clinic", "airlock", "greenhouse", "party", "shelter"]);
 export { SHOTS };
 
 // transition lengths (seconds)
@@ -38,7 +41,13 @@ export async function boot(out, tlUrl) {
     // camera breathing: a slow, tiny handheld drift on every shot so nothing is ever frozen
     const seed = (sh.i || 0) * 7.13, bx = fbm1(t * .23 + seed) * 7, by = fbm1(t * .19 + seed + 40) * 5, br = fbm1(t * .11 + seed + 80) * .0018;
     ctx.translate(W / 2, H / 2); ctx.rotate(br); ctx.scale(1.022, 1.022); ctx.translate(-W / 2 + bx, -H / 2 + by);
-    try { def.draw(S, sh); } catch (e) { console.error(sh.s, e.message); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#300"; ctx.fillRect(0, 0, W, H); }
+    CUR.dur = S.dur; CUR.t = S.t;
+    // infographics: spread reveals across the shot so long shots never freeze, short ones still finish
+    if (INFO[sh.s] && sh.s !== "chapter") { S.t *= clamp(7.5 / S.dur, .5, 1.5); }
+    try { def.draw(S, sh);
+      if (FG.has(sh.s)) S.layer(.5, gg => fgDepth(gg, sh.i || 0, t), { blur: 14, slot: 9 });
+      if (INFO[sh.s] && sh.s !== "chapter") S.screen(gg => frame(gg, sstep(0, .8, S.t)));
+    } catch (e) { console.error(sh.s, e.message); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#300"; ctx.fillRect(0, 0, W, H); }
     ctx.restore();
     const soft = INT[sh.s] || INFO[sh.s] || sh.s === "galley" || sh.s === "crew";
     return Object.assign({ th: soft ? .9 : .82 }, def.grade || {}, soft ? { bloom: Math.min((def.grade || {}).bloom ?? .55, .5) } : {}, sh.grade || {}, S.post);

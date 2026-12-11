@@ -4,6 +4,7 @@ import { PAL, starfield, spaceBg, sunDisc, terrainLayer, ridgeY, baseModules, ro
 import { drawPlanet } from "./gl.js";
 import { person, pose, A, CREW } from "./rig.js";
 import { infoBg } from "./scenes_info.js";
+import { lowerThird, head, glassCard, frame, fgDepth, CUR } from "./ui.js";
 
 const GOLD = "#ffcf5a", CYAN = "#7fd8ff", RED = "#ff5a4a";
 const fadeIn = (t, t0, d = .5) => sstep(t0, t0 + d, t);
@@ -68,8 +69,7 @@ function lunar(S, o = {}) {
 }
 function fgRocks(S) { S.layer(.62, g => { const R = rng(4); for (let i = 0; i < 5; i++) { const x = [-60, 240, 1500, 1780, 2050][i], y = H * .97 + R() * 40, r = 50 + R() * 70;
   g.fillStyle = "#121113"; ell(g, x, y, r * 1.4, r * .8); g.fill(); g.fillStyle = "rgba(240,228,210,.45)"; ell(g, x - r * .5, y - r * .45, r * .7, r * .3); g.fill(); } }, { blur: 9 }); }
-const hud = (g, t, a, l1, l2, col = GOLD) => { const k = fadeIn(t, a); if (k <= 0) return; g.save(); g.globalAlpha = k; g.fillStyle = "rgba(5,8,16,.55)"; rr(g, 90, H - 190, 640, 110, 14); g.fill(); g.fillStyle = col; g.fillRect(90, H - 190, 6, 110);
-  text(g, l1, 120, H - 155, { size: 22, w: 400, align: "left", track: 5, col: "rgba(255,255,255,.75)" }); text(g, l2, 120, H - 113, { size: 40, w: 700, align: "left", col: "#fff" }); g.restore(); };
+const hud = (g, t, a, l1, l2, col = GOLD) => lowerThird(g, t, a, l1, l2, col);
 
 // debris cloud around a planet centred at cx,cy radius re (2D projected shells)
 function debris(g, cx, cy, re, t, dens, o = {}) {
