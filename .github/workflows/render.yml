@@ -19,12 +19,17 @@ jobs:
         run: |
           pip install playwright imageio-ffmpeg
           python -m playwright install chrome 2>$null; echo ok
+      - name: Check fonts
+        shell: pwsh
+        run: |
+          foreach ($f in "bahnschrift.ttf","segoeui.ttf","consola.ttf","georgia.ttf") { if (-not (Test-Path "C:\Windows\Fonts\$f")) { throw "missing font $f" } }
+          echo "fonts ok"
       - name: Render shard ${{ matrix.shard }} of 20
         shell: pwsh
         run: |
           $env:FFMPEG = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
           $env:SHARD = "${{ matrix.shard }}/20"
-          $env:ANGLE = "--use-angle=swiftshader"
+          $env:ANGLE = "--use-angle=swiftshader --enable-unsafe-swiftshader"
           Start-Process python -ArgumentList "-m","http.server","8780","--bind","127.0.0.1" -WorkingDirectory web
           Start-Sleep 3
           $t1 = "${{ inputs.t1 }}"; if (-not $t1) { $t1 = "99999" }

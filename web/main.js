@@ -6,6 +6,7 @@ import { INFO } from "./scenes_info.js";
 import { EXT } from "./scenes_ext.js";
 import { INT } from "./scenes_int.js";
 import { CUR, fgDepth, frame } from "./ui.js";
+import { buildCaptions, drawCaptions } from "./captions.js";
 const SHOTS = Object.assign({}, BASE, INFO, EXT, INT);
 // interiors that get an out-of-focus foreground for depth
 const FG = new Set(["galley", "commRoom", "treadmill", "youIntro", "lifeSupport", "quake", "printer", "washer", "clinic", "airlock", "greenhouse", "party", "shelter"]);
@@ -40,7 +41,11 @@ export async function boot(out, tlUrl) {
   if (tlUrl) { try { TL = await (await fetch(tlUrl, { cache: "no-store" })).json(); } catch (e) { console.warn("no timeline, using demo"); } }
   TL.duration = TL.duration || TL.shots[TL.shots.length - 1].end;
   TL.shots.forEach((s, k) => { if (s.i === undefined) s.i = k; });
-  const planets = new Planets(land), post = new Post(out);
+  // the WebGL post pass renders off-screen; the visible canvas is 2D so captions sit on top of the graded frame
+  const glc = document.createElement("canvas"); glc.width = W; glc.height = H;
+  const planets = new Planets(land), post = new Post(glc), og = out.getContext("2d", { alpha: false });
+  let CAPS = []; const capsOn = new URLSearchParams(location.search).get("caps") !== "0";
+  if (capsOn) { try { CAPS = buildCaptions(await (await fetch("words.json", { cache: "no-store" })).json()); } catch (e) { console.warn("no words.json: captions off"); } }
   const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return [c, c.getContext("2d", { alpha: false })]; };
   const [src, g] = mk(), [tmp, tg] = mk(), [tmp2, tg2] = mk();
 
@@ -93,6 +98,8 @@ export async function boot(out, tlUrl) {
     const dur = sh.end - sh.start, lb = sh.s === "chapter" || sh.s === "title" || sh.s === "beachMoon" ? sstep(0, .6, into) * (1 - sstep(dur - .4, dur, into)) : 0;
     if (lb > 0) { const bh = H * .1 * lb; g.fillStyle = "#000"; g.fillRect(0, 0, W, bh); g.fillRect(0, H - bh, W, bh); }
     post.run(src, grade, t);
+    og.drawImage(glc, 0, 0);
+    if (CAPS.length) drawCaptions(og, CAPS, t);
   }
   window.TL = TL; window.render = render; window.SHOTS = SHOTS;
   window.frame = (t, q = .92) => { render(t); return out.toDataURL("image/jpeg", q); };

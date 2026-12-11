@@ -22,7 +22,7 @@ if os.environ.get("SHARD"):
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 
 async def worker(pw, wid, queue, stats):
-    b = await pw.chromium.launch(channel="chrome", headless=True, args=["--ignore-gpu-blocklist", "--enable-gpu-rasterization", os.environ.get("ANGLE", "--use-angle=d3d11"), "--disable-background-timer-throttling"])
+    b = await pw.chromium.launch(channel="chrome", headless=True, args=["--ignore-gpu-blocklist", "--enable-gpu-rasterization", *os.environ.get("ANGLE", "--use-angle=d3d11").split(), "--disable-background-timer-throttling"])
     page = await b.new_page(viewport={"width": 1280, "height": 720})
     page.on("pageerror", lambda e: print(f"[w{wid}] JS", e))
     await page.goto("http://127.0.0.1:" + os.environ.get("PORT", "8780") + "/index.html?tl=timeline.json")

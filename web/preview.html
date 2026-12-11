@@ -28,7 +28,7 @@
   <h1>YOU SIGNED UP FOR 6 MONTHS ON THE MOON · FULL PREVIEW</h1>
   <p class="sub">The whole video, rendered live in your browser with the final voice, music and sound effects. Press Play for sound.</p>
   <div class="stage"><canvas id="out" width="1920" height="1080"></canvas><div id="sub"></div></div>
-  <div class="bar"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="10000" value="0"><span id="tc">0:00</span><button id="cc" class="on">CC</button></div>
+  <div class="bar"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="10000" value="0"><span id="tc">0:00</span><button id="cc">CC</button></div>
   <div class="chips" id="chips"></div>
   <div id="info"></div>
 </div>
@@ -37,7 +37,7 @@
   const out = document.getElementById("out");
   const TL = await boot(out, new URLSearchParams(location.search).get("tl") || "timeline.json");
   const au = window.au = new Audio("mix.m4a"); au.preload = "auto";   // served with HTTP Range support (serve.py) so seeking works
-  let t = 0, playing = false, last = performance.now(), frames = 0, fpsT = last, cc = true;
+  let t = 0, playing = false, last = performance.now(), frames = 0, fpsT = last, cc = false;
   const $ = id => document.getElementById(id), seek = $("seek"), tc = $("tc"), btn = $("play"), subEl = $("sub");
   const fmt = x => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
   const go = x => { t = Math.max(0, Math.min(TL.duration - .01, x)); au.currentTime = t; };
