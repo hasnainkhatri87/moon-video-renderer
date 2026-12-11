@@ -1,6 +1,6 @@
 // interior + character scenes: training, capsule, airlock, base rooms, greenhouse, clinic, quake, party, return home
 import { W, H, TAU, clamp, lerp, E, inv, sstep, rgba, shade, glow, circle, ell, rr, poly, lgrad, rgrad, camAt, shake, rng, fbm1, noise1, fract, cached } from "./core.js";
-import { PAL, starfield, spaceBg, text, F, moduleInterior, lightCone, table, mug, tray, plant, callout } from "./art.js";
+import { PAL, starfield, spaceBg, text, F, texturize, moduleInterior, lightCone, table, mug, tray, plant, callout } from "./art.js";
 import { drawPlanet } from "./gl.js";
 import { person, pose, A, CREW, chair, handAt } from "./rig.js";
 import { lowerThird, glassCard, infoBg } from "./ui.js";
@@ -1004,15 +1004,16 @@ export const INT = {
       const zin = sstep(.06, .2, p), u = clamp((p - .16) / .8) * 4, i0 = Math.min(3, Math.floor(u)), f = sstep(.25, .75, u - i0);
       S.cam = { x: lerp(0, lerp(cxs[i0], cxs[i0 + 1], f), E.io2(zin)), y: lerp(40, 110, E.io2(zin)), z: lerp(.66, 1.16, E.io2(zin)), r: 0 };
       S.layer(Infinity, g => { spaceBg(g, "#020309"); starfield(g, 161, 1100, W * 1.6, H * 1.6, .55); });
+      S.layer(3, g => drawPlanet(g, S.planets, W * .8, H * .1, 64, { rot: 2.4 + t * .02, tilt: .4, sun: [-.8, .2, .55], cloudRot: t * .01, lights: 1 }));
       S.layer(1, g => {
-        g.fillStyle = "#5b5853"; g.beginPath(); g.moveTo(-W, H * .24); g.bezierCurveTo(W * .1, H * .08, W * .9, H * .08, W * 2, H * .24); g.lineTo(W * 2, H * 2); g.lineTo(-W, H * 2); g.fill();
-        g.fillStyle = "rgba(255,240,215,.22)"; g.beginPath(); g.moveTo(-W, H * .24); g.bezierCurveTo(W * .1, H * .08, W * .9, H * .08, W * 2, H * .24); g.lineTo(W * 2, H * .27); g.bezierCurveTo(W * .9, H * .11, W * .1, H * .11, -W, H * .27); g.fill();
+        // regolith mound in cross-section: strata, rocks, texture, sunlit crest
+        g.drawImage(dollSoil(), -W, -H * .1);
         const rooms = [["8 BUNKS", "#7fb8ff"], ["GALLEY", "#ffb867"], ["CLINIC · 1 DOCTOR", "#9fe3ff"], ["WORKSHOP · 3D PRINTER", "#ffcf5a"], ["GREENHOUSE", PINK]];
         rooms.forEach(([name, col], i) => { const x = x0 + i * (rw + 20), y = H * .32, h = H * .56;
-          g.fillStyle = "#c9cdd3"; rr(g, x - 16, y - 16, rw + 32, h + 32, 120); g.fill(); g.fillStyle = col === PINK ? "#2a1430" : "#1a2130"; rr(g, x, y, rw, h, 104); g.fill();
-          g.save(); rr(g, x, y, rw, h, 104); g.clip(); glow(g, x + rw / 2, y + 40, rw, col, .35); g.fillStyle = "#121620"; g.fillRect(x, y + h - 70, rw, 70);
+          dollRoom(g, x, y, rw, h, col, i, t);
           roomProps(g, i, x, y, rw, h, t); g.restore();
-          if (i < 4) { g.fillStyle = "#9a958d"; rr(g, x + rw + 4, y + h * .45, 32, 120, 10); g.fill(); }
+          if (i < 4) { const ty = y + h * .5; g.fillStyle = lgrad(g, 0, ty - 50, 0, ty + 50, [[0, "#8d96a6"], [.5, "#c3cad6"], [1, "#59616f"]]); rr(g, x + rw + 2, ty - 50, 36, 100, 12); g.fill();
+            for (let k = 0; k < 3; k++) { g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x + rw + 8 + k * 10, ty - 46, 2, 92); } }
           // label pill: all visible in the wide view, then the one in focus
           const a = Math.max(1 - zin, 1 - sstep(.35, .75, Math.abs(u - i))) * fadeIn(t, .4 + i * .15);
           if (a > .01) { g.save(); g.globalAlpha = a; g.font = `700 26px ${F.display}`; g.letterSpacing = "4px"; const tw = g.measureText(name).width + 70; g.letterSpacing = "0px"; const lx = x + rw / 2, ly = y + 66;
@@ -1442,11 +1443,24 @@ export const INT = {
           const by = H * .5 + Math.sin(t * 1.2) * 4; g.fillStyle = "#d9dde3"; g.beginPath(); g.moveTo(W * .72, by - 70); g.lineTo(W * .78, by - 70); g.lineTo(W * .84, by); g.lineTo(W * .66, by); g.closePath(); g.fill(); g.fillStyle = "#2a3346"; rr(g, W * .735, by - 50, 30, 20, 6); g.fill();
           g.fillStyle = "#e0412f"; ell(g, W * .9, H * .52, 60, 10); g.fill(); g.fillStyle = "#e9edf2"; ell(g, W * .95, H * .53, 50, 8); g.fill(); });
         S.layer(2, g => { g.fillStyle = "#7a8490"; g.fillRect(-W, H * .62, W * 3, H); g.fillStyle = "#5b6470"; g.fillRect(-W, H * .62, W * 3, 16); g.strokeStyle = "#c9cdd3"; g.lineWidth = 6; g.beginPath(); g.moveTo(-W, H * .5); g.lineTo(W * 2, H * .5); g.stroke(); for (let x = -200; x < W + 200; x += 160) { g.beginPath(); g.moveTo(x, H * .5); g.lineTo(x, H * .62); g.stroke(); } });
-        S.layer(1.1, g => { const L = { a: -1.2, rim: "#ffffff", rimA: .5, amt: .3 }, bob = Math.sin(t * 4) * 3, sy = H * .62 + bob, sc = 1.35;
-          [[W * .2, CREW.kenji, 1], [W * .8, CREW.houston, -1]].forEach(([x, c, f], i) => { const P = A.walk(t * .5, i); P.armF = [1.25, .25]; P.armB = [1.2, .25]; P.look = [.2, .4]; P.brow = -.2; person(g, { x, y: H * .99, sc, c, P, face: f, slot: i, light: L, over: { outfit: "#1d3557", casual: false } }); });
-          g.fillStyle = "#4a525e"; g.fillRect(W * .22, sy + 30, W * .56, 10); g.fillStyle = "#e9edf2"; rr(g, W * .24, sy, W * .52, 34, 14); g.fill();
-          const P = pose({ smile: -.3, brow: -.7, armF: [.3, .3], armB: [.2, .3], look: [-.2, -1], lid: .35, open: .15 }); lying(g, W * .72, sy - 40, 1.15, withBeard("you", 1.1), P, { light: L });
-          g.fillStyle = "#c8372a"; rr(g, W * .48, sy - 60, W * .2, 56, 22); g.fill();
+        S.layer(1.1, g => { const L = { a: -1.2, rim: "#fff4dc", rimA: .6, amt: .32, shadow: "#1a2a40", cel: .3 }, bob = Math.sin(t * 3.2) * 4, sc = 1.3;
+          // two recovery crew carry the stretcher at hand height; it sways with their steps
+          const navy = { outfit: "#22344f", accent: "#ffcf5a", casual: false, suitJacket: false };
+          const carriers = [[W * .2, Object.assign({}, CREW.groom, navy, { hair: "#2a1d15" }), 1], [W * .8, Object.assign({}, CREW.pilot, { outfit: "#22344f" }), -1]];
+          const hands = carriers.map(([x, c, f], i) => { const P = A.walk(t * .45, i); P.armF = [.55, .55]; P.armB = [.5, .55]; P.look = [.3, .5]; P.brow = -.25; P.lean = -.04;
+            const o = { x, y: H * 1.0 + (i ? -bob : bob) * .3, sc, c, P, face: f, slot: i, light: L }; return [o, handAt(o)]; });
+          const [hl, hr] = [hands[0][1], hands[1][1]], sy = (hl[1] + hr[1]) / 2 + bob;
+          // back carrier first, stretcher, patient, then the front carrier's arm reads over the pole
+          person(g, hands[1][0]);
+          g.fillStyle = "rgba(0,0,0,.25)"; ell(g, W * .5, H * .99, 520, 26); g.fill();
+          g.strokeStyle = "#3a414d"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(hl[0], hl[1] + 4); g.lineTo(hr[0], hr[1] + 4); g.stroke(); g.lineCap = "butt";
+          g.fillStyle = lgrad(g, 0, sy - 16, 0, sy + 14, [[0, "#f2a23a"], [1, "#b8641c"]]); rr(g, hl[0] + 50, sy - 14, hr[0] - hl[0] - 100, 26, 10); g.fill();
+          for (const xx of [hl[0] + 120, hr[0] - 120]) { g.fillStyle = "#2a2f38"; g.fillRect(xx - 6, sy + 10, 12, 30); }
+          const P = pose({ smile: -.35, brow: -.75, armF: [.2, .2], armB: [.15, .25], look: [-.2, -1], lid: .4, open: .18 }); lying(g, W * .66, sy - 50, 1.12, withBeard("you", 1.1), P, { light: L });
+          // a silver thermal blanket over the legs
+          g.fillStyle = lgrad(g, W * .5, 0, W * .67, 0, [[0, "#9aa6b6"], [.5, "#e6ebf2"], [1, "#8a94a4"]]); g.beginPath(); g.moveTo(W * .5, sy - 14); g.quadraticCurveTo(W * .58, sy - 92, W * .67, sy - 70); g.lineTo(W * .68, sy - 14); g.closePath(); g.fill();
+          g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 2; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(W * (.52 + k * .035), sy - 18); g.lineTo(W * (.54 + k * .035), sy - 70); g.stroke(); }
+          person(g, hands[0][0]);
           // the weight of Earth: heavy arrows pressing down
           const k = fadeIn(t, S.dur * .3); for (let i = 0; i < 3; i++) { const x = W * (.42 + i * .1), y = H * .2 + ((t * 40 + i * 30) % 60); g.fillStyle = rgba(RED, .8 * k); g.fillRect(x - 8, y, 16, 70); g.beginPath(); g.moveTo(x - 26, y + 70); g.lineTo(x + 26, y + 70); g.lineTo(x, y + 104); g.fill(); } });
         S.screen(g => hud(g, t, .5, "EARTH'S GRAVITY", "6× HEAVIER", RED)); return; }
@@ -1531,7 +1545,7 @@ function roomProps(g, i, x, y, w, h, t) {
       g.fillStyle = rgba("#2a4a7a", .9); g.fillRect(bx + bw - 30, by - 130, 26, 130); } lyingTiny(g, x + 40 + w / 2 - 20 + (w / 2 - 60) - 20, y + 220 - 26, s * .75, CREW.sam, L, t); }
   if (i === 1) { desk(g, x + w / 2, fy - 130, 300, "#3d4452", 130); mug(g, x + w / 2 - 60, fy - 130, 1, "#e9e4da", 1, t); tray(g, x + w / 2 + 30, fy - 128, .8); [["cmdr", -1], ["you", 1]].forEach(([k, f], j) => { chair(g, x + w / 2 + (j ? 170 : -170) - f * 18, fy - 40, s * 1.6, f); person(g, { x: x + w / 2 + (j ? 170 : -170), y: fy - 40, sc: s * 1.6, c: CREW[k], P: Object.assign(A.sit(t + j, j), { armF: [1.1, .9], look: [.6, 0], smile: .5, open: j ? .2 * Math.abs(Math.sin(t * 5)) : 0 }), face: f, slot: j, light: L, shadow: false }); }); }
   if (i === 2) { g.fillStyle = "#a9b8c6"; rr(g, x + 60, fy - 110, 260, 36, 16); g.fill(); g.fillStyle = "#6d7d8c"; g.fillRect(x + 80, fy - 74, 14, 74); g.fillRect(x + 290, fy - 74, 14, 74); g.fillStyle = "#2fb3a8"; rr(g, x + w - 130, y + 110, 56, 56, 8); g.fill(); g.fillStyle = "#e9f6ff"; g.fillRect(x + w - 108, y + 120, 12, 36); g.fillRect(x + w - 120, y + 132, 36, 12); person(g, { x: x + w * .74, y: fy, sc: s * 1.6, c: CREW.doc, P: Object.assign(A.idle(t, 3), { armF: [1.3, .6], smile: .4 }), face: -1, light: L }); }
-  if (i === 3) { g.fillStyle = "#2b3346"; rr(g, x + 50, fy - 230, 210, 210, 12); g.fill(); g.fillStyle = "#0b0e16"; rr(g, x + 66, fy - 214, 178, 160, 8); g.fill(); g.fillStyle = "#ff8a3d"; g.fillRect(x + 135, fy - 80 - Math.floor(t * 4) % 10 * 4, 40, 20 + Math.floor(t * 4) % 10 * 4); glow(g, x + 155, fy - 100, 60, "#ffb35a", .6); person(g, { x: x + w * .72, y: fy, sc: s * 1.6, c: CREW.kenji, P: Object.assign(A.idle(t, 2), { armF: [1.5, .5], look: [.6, .3] }), face: -1, light: L }); }
+  if (i === 3) { const pk = (t * .12) % 1; printer3d(g, x + 155, fy - 8, 230, 220, t, pk, (m, plateY, k) => { const hh = 70 * k; m.fillStyle = lgrad(m, 0, plateY - hh, 0, plateY, [[0, "#ffb05a"], [1, "#d8702a"]]); rr(m, x + 125, plateY - hh, 60, hh, 6); m.fill(); return plateY - hh; }); person(g, { x: x + w * .72, y: fy, sc: s * 1.6, c: CREW.kenji, P: Object.assign(A.idle(t, 2), { armF: [1.5, .5], look: [.6, .3] }), face: -1, light: L });  }
   if (i === 4) { for (let r = 0; r < 2; r++) { const yy = y + 220 + r * 160; g.fillStyle = "#b9c0cc"; g.fillRect(x + 30, yy, w - 60, 10); g.fillStyle = "rgba(255,120,230,.9)"; g.fillRect(x + 30, yy - 120, w - 60, 8); for (let k = 0; k < 6; k++) plant(g, x + 70 + k * 80, yy - 2, .7, .9, "#4fae4a", t + k); } person(g, { x: x + w * .5, y: fy, sc: s * 1.6, c: CREW.priya, P: Object.assign(A.idle(t, 5), { smile: .6, look: [.4, -.2] }), light: Object.assign({}, L, { rim: "#ff9be8" }) }); }
 }
 function suitRack(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
@@ -1542,3 +1556,49 @@ function suitRack(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   g.fillStyle = "rgba(110,95,80,.45)"; for (let i = 0; i < 12; i++) { circle(g, -40 + (i * 29) % 80, 260 + (i * 47) % 140, 4 + (i % 3) * 2); g.fill(); }
   g.fillStyle = "#e0412f"; g.fillRect(-56, 150, 112, 8); g.restore(); }
 function lyingTiny(g, x, y, sc, c, L, t) { g.save(); g.translate(x, y); g.rotate(-Math.PI / 2); person(g, { x: 0, y: 0, sc, c, P: pose({ blink: 1, lid: 1, armF: [.3, .4] }), light: L, shadow: false, slot: 7 }); g.restore(); }
+
+
+// dollhouse helpers: soil cross-section (cached) and a detailed module room
+function dollSoil() {
+  return cached("doll:soil", W * 3, Math.ceil(H * 2.2), (g, w, h) => {
+    g.translate(W, H * .1);
+    const crest = (x) => H * .24 - Math.sin(clamp((x + W * .2) / (W * 1.4)) * Math.PI) * H * .13 + Math.sin(x * .013) * 6;
+    g.beginPath(); g.moveTo(-W, crest(-W)); for (let x = -W; x <= W * 2; x += 20) g.lineTo(x, crest(x)); g.lineTo(W * 2, H * 2); g.lineTo(-W, H * 2); g.closePath();
+    g.save(); g.clip();
+    g.fillStyle = lgrad(g, 0, 0, 0, H * 1.1, [[0, "#6d6862"], [.35, "#57534e"], [1, "#2e2c2a"]]); g.fillRect(-W, -H, W * 3, H * 3);
+    // strata bands
+    for (let k = 0; k < 7; k++) { const y0 = H * (.34 + k * .1); g.fillStyle = k % 2 ? "rgba(0,0,0,.08)" : "rgba(255,240,220,.04)"; g.beginPath(); g.moveTo(-W, y0);
+      for (let x = -W; x <= W * 2; x += 40) g.lineTo(x, y0 + Math.sin(x * .004 + k) * 14 + Math.sin(x * .017 + k * 3) * 5); g.lineTo(W * 2, y0 + 70); g.lineTo(-W, y0 + 70); g.fill(); }
+    texturize(g, -W, -H, W * 3, H * 3, .9, 11);
+    // embedded rocks with lit tops
+    const R = rng(23); for (let i = 0; i < 160; i++) { const x = -W + R() * W * 3, y = H * (.3 + R() * .8), r = 4 + R() * R() * 26;
+      g.fillStyle = shade("#4a4642", (R() - .5) * .3); ell(g, x, y, r * 1.3, r, R()); g.fill(); g.fillStyle = "rgba(255,245,230,.12)"; ell(g, x - r * .2, y - r * .4, r * .8, r * .35, R() * .3); g.fill(); }
+    g.restore();
+    // sunlit crest line + boulders on top
+    g.strokeStyle = "rgba(255,240,215,.45)"; g.lineWidth = 5; g.beginPath(); for (let x = -W; x <= W * 2; x += 20) x === -W ? g.moveTo(x, crest(x)) : g.lineTo(x, crest(x)); g.stroke();
+    for (let i = 0; i < 26; i++) { const x = -W + R() * W * 3, y = crest(x), r = 8 + R() * 22; g.fillStyle = "#5c5853"; ell(g, x, y - r * .4, r * 1.4, r * .8); g.fill(); g.fillStyle = "rgba(255,240,220,.35)"; ell(g, x - r * .4, y - r * .8, r * .7, r * .3); g.fill(); }
+  });
+}
+function dollRoom(g, x, y, rw, h, col, i, t) {
+  // hull: thick ribbed shell with a metallic gradient
+  g.fillStyle = "rgba(0,0,0,.45)"; rr(g, x - 26, y - 14, rw + 52, h + 44, 128); g.fill();
+  g.fillStyle = lgrad(g, 0, y - 18, 0, y + h + 18, [[0, "#e6e9ee"], [.15, "#b7bdc7"], [.6, "#8e96a3"], [1, "#5d6470"]]); rr(g, x - 18, y - 18, rw + 36, h + 36, 122); g.fill();
+  for (let k = 1; k < 6; k++) { const xx = x - 18 + k * (rw + 36) / 6; g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(xx - 2, y - 18, 4, 14); g.fillRect(xx - 2, y + h + 4, 4, 14); }
+  // interior walls tinted by the room's light
+  const pink = col === PINK; g.save(); rr(g, x, y, rw, h, 104); g.clip();
+  g.fillStyle = lgrad(g, 0, y, 0, y + h, [[0, pink ? "#3a1a44" : "#26304a"], [.7, pink ? "#2a1232" : "#1b2234"], [1, "#0f131c"]]); g.fillRect(x, y, rw, h);
+  for (let k = 1; k < 8; k++) { const xx = x + k * rw / 8; g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(xx - 1, y, 2, h - 70); g.fillStyle = "rgba(255,255,255,.04)"; g.fillRect(xx + 1, y, 1, h - 70); }
+  g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(x, y + h * .52, rw, 3); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x, y + h * .52 + 3, rw, 6);
+  // pipes along the ceiling
+  for (const [yy, c] of [[y + 30, "#7f8899"], [y + 46, "#a0703c"]]) { g.fillStyle = lgrad(g, 0, yy - 5, 0, yy + 5, [[0, shade(c, .3)], [1, shade(c, -.35)]]); g.fillRect(x, yy - 5, rw, 10); }
+  // ceiling light strip and its glow
+  const fl = .9 + .1 * Math.sin(t * 3 + i * 2);
+  g.fillStyle = "#fff6e6"; rr(g, x + rw * .28, y + 116, rw * .44, 8, 4); g.fill(); glow(g, x + rw / 2, y + 124, rw * .9, col, .4 * fl);
+  g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = lgrad(g, 0, y + 124, 0, y + h, [[0, rgba(col, .16)], [1, rgba(col, 0)]]);
+  g.beginPath(); g.moveTo(x + rw * .28, y + 124); g.lineTo(x + rw * .72, y + 124); g.lineTo(x + rw, y + h - 70); g.lineTo(x, y + h - 70); g.closePath(); g.fill(); g.restore();
+  // floor grating with a front lip
+  g.fillStyle = "#121620"; g.fillRect(x, y + h - 70, rw, 70); g.strokeStyle = "rgba(255,255,255,.06)"; g.lineWidth = 1; for (let k = 0; k < 24; k++) { g.beginPath(); g.moveTo(x + k * rw / 24, y + h - 70); g.lineTo(x + k * rw / 24 + (k - 12) * 4, y + h); g.stroke(); }
+  g.fillStyle = rgba(col, .18); g.fillRect(x, y + h - 72, rw, 3);
+  // ambient occlusion: darker corners
+  g.fillStyle = rgrad(g, x + rw / 2, y + h * .45, rw * .3, rw * .8, [[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,.5)"]]); g.fillRect(x, y, rw, h);
+}
