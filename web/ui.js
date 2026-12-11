@@ -53,7 +53,7 @@ export function frame(g, a = 1, col = CYAN) {
 // title block: gold kicker, big title with letter-spacing settle, animated underline
 export function head(g, t, title, sub, a = 1) {
   const k = E.out5(inv(.05, 1.0, t)) * a; if (k <= 0) return;
-  const x = 120, y = 118; g.save(); g.globalAlpha = k;
+  const x = 120, y = 140; g.save(); g.globalAlpha = k;
   if (sub) text(g, sub, x + 2, y - 46, { size: 20, w: 600, align: "left", track: 7, col: GOLD });
   text(g, title, x, y, { size: 54, w: 700, align: "left", track: 3 + 6 * (1 - k), glow: "rgba(80,150,255,.35)", glowR: 22 });
   g.fillStyle = lgrad(g, x, 0, x + 420, 0, [[0, GOLD], [1, "rgba(255,207,90,0)"]]); g.fillRect(x + 2, y + 40, 420 * k, 3);
