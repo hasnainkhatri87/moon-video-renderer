@@ -1,0 +1,36 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      t0: { description: "start second", default: "0" }
+      t1: { description: "end second (blank = full)", default: "" }
+jobs:
+  render:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install renderer
+        run: |
+          pip install playwright imageio-ffmpeg
+          python -m playwright install chrome 2>$null; echo ok
+      - name: Render shard ${{ matrix.shard }} of 20
+        shell: pwsh
+        run: |
+          $env:FFMPEG = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+          $env:SHARD = "${{ matrix.shard }}/20"
+          $env:ANGLE = "--use-angle=swiftshader"
+          Start-Process python -ArgumentList "-m","http.server","8770","--bind","127.0.0.1" -WorkingDirectory web
+          Start-Sleep 3
+          $t1 = "${{ inputs.t1 }}"; if (-not $t1) { $t1 = "99999" }
+          python render.py 1 30 ${{ inputs.t0 }} $t1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunks-${{ matrix.shard }}
+          path: build/chunks/*.mp4
+          retention-days: 7

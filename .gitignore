@@ -1,0 +1,7 @@
+# only the renderer goes to GitHub: engine + render script + workflow
+/*
+!/web/
+!/render.py
+!/.github/
+!/.gitignore
+/web/voice.m4a

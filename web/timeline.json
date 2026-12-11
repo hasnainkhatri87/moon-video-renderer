@@ -1,0 +1,2000 @@
+{
+"fps": 30,
+"duration": 1185.93,
+"shots": [
+{
+"s": "moonApproach",
+"start": 1.0,
+"end": 4.842,
+"seg": "A1",
+"i": 0
+},
+{
+"s": "crew",
+"start": 4.842,
+"end": 7.798,
+"seg": "A1",
+"i": 1,
+"tr": "cut"
+},
+{
+"s": "surface",
+"who": "stand",
+"n": 2,
+"cam": "push",
+"start": 7.798,
+"end": 11.049,
+"seg": "A1",
+"i": 2,
+"tr": "cut"
+},
+{
+"s": "earthHang",
+"people": 1,
+"start": 11.049,
+"end": 14.3,
+"seg": "A1",
+"i": 3,
+"tr": "cut"
+},
+{
+"s": "signal",
+"mode": "ships",
+"start": 14.3,
+"end": 21.031,
+"seg": "A2",
+"i": 4,
+"tr": "zoom"
+},
+{
+"s": "landing",
+"phase": "cargo",
+"start": 21.031,
+"end": 26.64,
+"seg": "A2",
+"i": 5,
+"tr": "fade"
+},
+{
+"s": "chapter",
+"big": "DAY 71",
+"sub": "SOMETHING HAPPENS",
+"tr": "dip",
+"start": 26.64,
+"end": 30.414,
+"seg": "A3",
+"i": 6
+},
+{
+"s": "signal",
+"mode": "distance",
+"start": 30.414,
+"end": 35.131,
+"seg": "A3",
+"i": 7,
+"tr": "fade"
+},
+{
+"s": "debrisEarth",
+"mode": "grow",
+"start": 35.131,
+"end": 40.32,
+"seg": "A3",
+"i": 8,
+"tr": "fade"
+},
+{
+"s": "title",
+"tr": "dip",
+"start": 40.32,
+"end": 46.83,
+"seg": "A4",
+"i": 9
+},
+{
+"s": "training",
+"mode": "pool",
+"start": 46.83,
+"end": 57.598,
+"seg": "B0",
+"i": 10,
+"tr": "fade"
+},
+{
+"s": "training",
+"mode": "tools",
+"start": 57.598,
+"end": 64.777,
+"seg": "B0",
+"i": 11,
+"tr": "cut"
+},
+{
+"s": "training",
+"mode": "cave",
+"start": 64.777,
+"end": 73.75,
+"seg": "B0",
+"i": 12,
+"tr": "cut"
+},
+{
+"s": "launch",
+"phase": "pad",
+"start": 73.75,
+"end": 77.466,
+"seg": "B1",
+"i": 13,
+"tr": "whip"
+},
+{
+"s": "launch",
+"phase": "liftoff",
+"start": 77.466,
+"end": 81.181,
+"seg": "B1",
+"i": 14,
+"tr": "cut"
+},
+{
+"s": "capsuleIn",
+"pencil": 1,
+"start": 81.181,
+"end": 85.64,
+"seg": "B1",
+"i": 15,
+"tr": "cut"
+},
+{
+"s": "launch",
+"phase": "ascent",
+"start": 85.64,
+"end": 92.25,
+"seg": "B1a",
+"i": 16,
+"tr": "fade"
+},
+{
+"s": "capsuleIn",
+"shake": 1,
+"start": 92.25,
+"end": 100.182,
+"seg": "B1a",
+"i": 17,
+"tr": "cut"
+},
+{
+"s": "capsuleIn",
+"calm": 1,
+"start": 100.182,
+"end": 105.47,
+"seg": "B1a",
+"i": 18,
+"tr": "cut"
+},
+{
+"s": "capsuleOut",
+"earth": 150,
+"start": 105.47,
+"end": 109.22,
+"seg": "B2",
+"i": 19,
+"tr": "cut"
+},
+{
+"s": "thumbPOV",
+"start": 109.22,
+"end": 114.47,
+"seg": "B2",
+"i": 20,
+"tr": "cut"
+},
+{
+"s": "capsuleIn",
+"tortilla": 1,
+"start": 114.47,
+"end": 122.821,
+"seg": "B2a",
+"i": 21,
+"tr": "zoom"
+},
+{
+"s": "capsuleIn",
+"crumbs": 1,
+"start": 122.821,
+"end": 129.78,
+"seg": "B2a",
+"i": 22,
+"tr": "cut"
+},
+{
+"s": "landing",
+"phase": "descent",
+"start": 129.78,
+"end": 135.081,
+"seg": "B3",
+"i": 23,
+"tr": "cut"
+},
+{
+"s": "craterSection",
+"start": 135.081,
+"end": 142.31,
+"seg": "B3",
+"i": 24,
+"tr": "fade"
+},
+{
+"s": "landing",
+"phase": "blast",
+"start": 142.31,
+"end": 152.03,
+"seg": "B3a",
+"i": 25,
+"tr": "zoom"
+},
+{
+"s": "surface",
+"who": "none",
+"pad": 1,
+"cam": "driftL",
+"start": 152.03,
+"end": 160.13,
+"seg": "B3a",
+"i": 26,
+"tr": "cut"
+},
+{
+"s": "footprints",
+"mode": "first",
+"start": 160.13,
+"end": 163.416,
+"seg": "B4",
+"i": 27,
+"tr": "whip"
+},
+{
+"s": "weightScale",
+"start": 163.416,
+"end": 167.935,
+"seg": "B4",
+"i": 28,
+"tr": "fade"
+},
+{
+"s": "surface",
+"who": "hop",
+"cam": "driftR",
+"start": 167.935,
+"end": 172.042,
+"seg": "B4",
+"i": 29,
+"tr": "fade"
+},
+{
+"s": "surface",
+"who": "fall",
+"cam": "static",
+"start": 172.042,
+"end": 176.15,
+"seg": "B4",
+"i": 30,
+"tr": "cut"
+},
+{
+"s": "surface",
+"who": "none",
+"n": 0,
+"cam": "panR",
+"earth": 0,
+"start": 176.15,
+"end": 181.944,
+"seg": "B5",
+"i": 31,
+"tr": "soft"
+},
+{
+"s": "earthHang",
+"people": 1,
+"start": 181.944,
+"end": 189.476,
+"seg": "B5",
+"i": 32,
+"tr": "fade"
+},
+{
+"s": "earthHang",
+"people": 0,
+"wobble": 1,
+"start": 189.476,
+"end": 195.27,
+"seg": "B5",
+"i": 33,
+"tr": "fade"
+},
+{
+"s": "sunCircle",
+"start": 195.27,
+"end": 208.673,
+"seg": "B5a",
+"i": 34,
+"tr": "zoom"
+},
+{
+"s": "surface",
+"who": "stand",
+"longShadow": 1,
+"cam": "push",
+"start": 208.673,
+"end": 217.05,
+"seg": "B5a",
+"i": 35,
+"tr": "fade"
+},
+{
+"s": "suitUp",
+"start": 217.05,
+"end": 228.528,
+"seg": "B5b",
+"i": 36,
+"tr": "whip"
+},
+{
+"s": "airlock",
+"mode": "suitOn",
+"start": 228.528,
+"end": 236.18,
+"seg": "B5b",
+"i": 37,
+"tr": "cut"
+},
+{
+"s": "baseExt",
+"rover": "berm",
+"start": 236.18,
+"end": 242.649,
+"seg": "B6",
+"i": 38,
+"tr": "fade"
+},
+{
+"s": "radiationCut",
+"start": 242.649,
+"end": 251.47,
+"seg": "B6",
+"i": 39,
+"tr": "fade"
+},
+{
+"s": "dollhouse",
+"start": 251.47,
+"end": 264.022,
+"seg": "B7",
+"i": 40,
+"tr": "zoom"
+},
+{
+"s": "greenhouse",
+"grow": 0.5,
+"mode": "intro",
+"start": 264.022,
+"end": 268.85,
+"seg": "B7",
+"i": 41,
+"tr": "cut"
+},
+{
+"s": "commRoom",
+"screen": "schedule",
+"start": 268.85,
+"end": 275.778,
+"seg": "B7a",
+"i": 42,
+"tr": "cut"
+},
+{
+"s": "treadmill",
+"start": 275.778,
+"end": 280.397,
+"seg": "B7a",
+"i": 43,
+"tr": "cut"
+},
+{
+"s": "galley",
+"mood": "dinner",
+"start": 280.397,
+"end": 286.17,
+"seg": "B7a",
+"i": 44,
+"tr": "cut"
+},
+{
+"s": "youIntro",
+"start": 286.17,
+"end": 291.793,
+"seg": "B8",
+"i": 45,
+"tr": "zoom"
+},
+{
+"s": "lifeSupport",
+"mode": "water",
+"start": 291.793,
+"end": 295.81,
+"seg": "B8",
+"i": 46,
+"tr": "cut"
+},
+{
+"s": "craterDark",
+"start": 295.81,
+"end": 303.949,
+"seg": "B9",
+"i": 47,
+"tr": "cut"
+},
+{
+"s": "craterDark",
+"temp": 1,
+"start": 303.949,
+"end": 310.21,
+"seg": "B9",
+"i": 48,
+"tr": "cut"
+},
+{
+"s": "surface",
+"who": "rover",
+"cam": "driftR",
+"start": 310.21,
+"end": 314.973,
+"seg": "B10",
+"i": 49,
+"tr": "whip"
+},
+{
+"s": "iceProcess",
+"start": 314.973,
+"end": 324.5,
+"seg": "B10",
+"i": 50,
+"tr": "fade"
+},
+{
+"s": "iceProcess",
+"mode": "buckets",
+"start": 324.5,
+"end": 331.775,
+"seg": "B10a",
+"i": 51,
+"tr": "zoom"
+},
+{
+"s": "craterDark",
+"dig": 1,
+"start": 331.775,
+"end": 339.05,
+"seg": "B10a",
+"i": 52,
+"tr": "fade"
+},
+{
+"s": "waterLoop",
+"start": 339.05,
+"end": 347.37,
+"seg": "B11",
+"i": 53,
+"tr": "zoom"
+},
+{
+"s": "galley",
+"mood": "joke",
+"start": 347.37,
+"end": 353.907,
+"seg": "B11",
+"i": 54,
+"tr": "fade"
+},
+{
+"s": "galley",
+"mood": "laugh",
+"start": 353.907,
+"end": 359.85,
+"seg": "B11",
+"i": 55,
+"tr": "cut"
+},
+{
+"s": "lifeSupport",
+"mode": "co2",
+"start": 359.85,
+"end": 371.795,
+"seg": "B11a",
+"i": 56,
+"tr": "whip"
+},
+{
+"s": "lifeSupport",
+"mode": "check",
+"start": 371.795,
+"end": 381.75,
+"seg": "B11a",
+"i": 57,
+"tr": "cut"
+},
+{
+"s": "dustMacro",
+"start": 381.75,
+"end": 389.301,
+"seg": "B12",
+"i": 58,
+"tr": "zoom"
+},
+{
+"s": "airlock",
+"mode": "scratch",
+"start": 389.301,
+"end": 395.109,
+"seg": "B12",
+"i": 59,
+"tr": "fade"
+},
+{
+"s": "airlock",
+"mode": "helmetOff",
+"start": 395.109,
+"end": 402.66,
+"seg": "B12",
+"i": 60,
+"tr": "cut"
+},
+{
+"s": "airlock",
+"mode": "clean",
+"start": 402.66,
+"end": 413.607,
+"seg": "B12a",
+"i": 61,
+"tr": "fade"
+},
+{
+"s": "suitUp",
+"mode": "worn",
+"start": 413.607,
+"end": 422.73,
+"seg": "B12a",
+"i": 62,
+"tr": "cut"
+},
+{
+"s": "chapter",
+"big": "DAY 71",
+"sub": "03:00 AM",
+"tr": "dip",
+"start": 422.73,
+"end": 425.696,
+"seg": "C1",
+"i": 63
+},
+{
+"s": "bunk",
+"mode": "call",
+"start": 425.696,
+"end": 429.65,
+"seg": "C1",
+"i": 64,
+"tr": "fade"
+},
+{
+"s": "commRoom",
+"screen": "houston",
+"pyjamas": 1,
+"start": 429.65,
+"end": 442.63,
+"seg": "C1a",
+"i": 65,
+"tr": "cut"
+},
+{
+"s": "satCollision",
+"start": 442.63,
+"end": 451.426,
+"seg": "C2",
+"i": 66,
+"tr": "glitch"
+},
+{
+"s": "speedBars",
+"start": 451.426,
+"end": 457.29,
+"seg": "C2",
+"i": 67,
+"tr": "fade"
+},
+{
+"s": "speedBars",
+"mode": "paint",
+"start": 457.29,
+"end": 463.404,
+"seg": "C2a",
+"i": 68,
+"tr": "zoom"
+},
+{
+"s": "kessler",
+"early": 1,
+"start": 463.404,
+"end": 470.74,
+"seg": "C2a",
+"i": 69,
+"tr": "flash"
+},
+{
+"s": "kessler",
+"start": 470.74,
+"end": 480.94,
+"seg": "C3",
+"i": 70,
+"tr": "glitch"
+},
+{
+"s": "chapter",
+"big": "KESSLER",
+"sub": "SYNDROME \u00b7 1978",
+"style": "info",
+"start": 480.94,
+"end": 485.02,
+"seg": "C3",
+"i": 71,
+"tr": "fade"
+},
+{
+"s": "debrisEarth",
+"mode": "grow",
+"start": 485.02,
+"end": 491.391,
+"seg": "C4",
+"i": 72,
+"tr": "fade"
+},
+{
+"s": "debrisEarth",
+"mode": "rocket",
+"start": 491.391,
+"end": 496.7,
+"seg": "C4",
+"i": 73,
+"tr": "cut"
+},
+{
+"s": "debrisEarth",
+"mode": "earthLife",
+"start": 496.7,
+"end": 507.614,
+"seg": "C4a",
+"i": 74,
+"tr": "soft"
+},
+{
+"s": "window",
+"mood": "locked",
+"start": 507.614,
+"end": 520.71,
+"seg": "C4a",
+"i": 75,
+"tr": "fade"
+},
+{
+"s": "commRoom",
+"screen": "cancel",
+"start": 520.71,
+"end": 527.25,
+"seg": "C5",
+"i": 76,
+"tr": "zoom"
+},
+{
+"s": "window",
+"mood": "alone",
+"start": 527.25,
+"end": 532.28,
+"seg": "C5",
+"i": 77,
+"tr": "cut"
+},
+{
+"s": "galley",
+"mood": "quiet",
+"start": 532.28,
+"end": 538.725,
+"seg": "C5a",
+"i": 78,
+"tr": "soft"
+},
+{
+"s": "galley",
+"mood": "stubble",
+"start": 538.725,
+"end": 545.17,
+"seg": "C5a",
+"i": 79,
+"tr": "fade"
+},
+{
+"s": "galley",
+"mood": "wall",
+"start": 545.17,
+"end": 556.61,
+"seg": "D1",
+"i": 80,
+"tr": "cut"
+},
+{
+"s": "rationPlate",
+"mode": "calories",
+"start": 556.61,
+"end": 564.374,
+"seg": "D1a",
+"i": 81,
+"tr": "zoom"
+},
+{
+"s": "rationPlate",
+"mode": "apple",
+"start": 564.374,
+"end": 573.69,
+"seg": "D1a",
+"i": 82,
+"tr": "fade"
+},
+{
+"s": "foodTriad",
+"start": 573.69,
+"end": 582.15,
+"seg": "D2",
+"i": 83,
+"tr": "zoom"
+},
+{
+"s": "apolloPlants",
+"start": 582.15,
+"end": 592.515,
+"seg": "D3",
+"i": 84,
+"tr": "zoom"
+},
+{
+"s": "hydroponics",
+"start": 592.515,
+"end": 602.14,
+"seg": "D3",
+"i": 85,
+"tr": "fade"
+},
+{
+"s": "greenhouse",
+"grow": 0.7,
+"mode": "brush",
+"start": 602.14,
+"end": 611.555,
+"seg": "D3a",
+"i": 86,
+"tr": "zoom"
+},
+{
+"s": "greenhouse",
+"grow": 0.7,
+"mode": "toothbrush",
+"start": 611.555,
+"end": 619.4,
+"seg": "D3a",
+"i": 87,
+"tr": "cut"
+},
+{
+"s": "greenhouse",
+"grow": "time",
+"start": 619.4,
+"end": 628.496,
+"seg": "D4",
+"i": 88,
+"tr": "whip"
+},
+{
+"s": "greenhouse",
+"grow": 1,
+"mode": "crops",
+"start": 628.496,
+"end": 634.56,
+"seg": "D4",
+"i": 89,
+"tr": "cut"
+},
+{
+"s": "surface",
+"who": "none",
+"dusk": 1,
+"cam": "push",
+"start": 634.56,
+"end": 642.583,
+"seg": "D4a",
+"i": 90,
+"tr": "whip"
+},
+{
+"s": "greenhouse",
+"grow": 0.9,
+"mode": "dark",
+"start": 642.583,
+"end": 652.21,
+"seg": "D4a",
+"i": 91,
+"tr": "cut"
+},
+{
+"s": "rationPlate",
+"mode": "small",
+"start": 652.21,
+"end": 655.466,
+"seg": "D5",
+"i": 92,
+"tr": "zoom"
+},
+{
+"s": "clinic",
+"mode": "chart",
+"start": 655.466,
+"end": 660.35,
+"seg": "D5",
+"i": 93,
+"tr": "fade"
+},
+{
+"s": "clinic",
+"mode": "rule",
+"start": 660.35,
+"end": 674.49,
+"seg": "D5a",
+"i": 94,
+"tr": "fade"
+},
+{
+"s": "signal",
+"mode": "delay",
+"start": 674.49,
+"end": 681.403,
+"seg": "D6",
+"i": 95,
+"tr": "soft"
+},
+{
+"s": "commRoom",
+"screen": "call",
+"start": 681.403,
+"end": 690.62,
+"seg": "D6",
+"i": 96,
+"tr": "fade"
+},
+{
+"s": "commRoom",
+"screen": "wedding",
+"start": 690.62,
+"end": 707.91,
+"seg": "D6a",
+"i": 97,
+"tr": "soft"
+},
+{
+"s": "chapter",
+"big": "YEAR TWO",
+"sub": "DAY 365",
+"tr": "dip",
+"start": 707.91,
+"end": 710.5,
+"seg": "E1",
+"i": 98
+},
+{
+"s": "quake",
+"phase": "calm",
+"start": 710.5,
+"end": 715.4,
+"seg": "E2",
+"i": 99,
+"tr": "fade"
+},
+{
+"s": "quake",
+"phase": "shake",
+"start": 715.4,
+"end": 721.392,
+"seg": "E3",
+"i": 100,
+"tr": "glitch"
+},
+{
+"s": "seismo",
+"start": 721.392,
+"end": 730.38,
+"seg": "E3",
+"i": 101,
+"tr": "fade"
+},
+{
+"s": "moonShrink",
+"start": 730.38,
+"end": 741.49,
+"seg": "E3a",
+"i": 102,
+"tr": "zoom"
+},
+{
+"s": "quake",
+"phase": "alarm",
+"start": 741.49,
+"end": 745.895,
+"seg": "E4",
+"i": 103,
+"tr": "glitch"
+},
+{
+"s": "leak",
+"mode": "crack",
+"start": 745.895,
+"end": 750.3,
+"seg": "E4",
+"i": 104,
+"tr": "flash"
+},
+{
+"s": "leak",
+"mode": "incense",
+"start": 750.3,
+"end": 756.865,
+"seg": "E5",
+"i": 105,
+"tr": "soft"
+},
+{
+"s": "leak",
+"mode": "patch",
+"start": 756.865,
+"end": 762.335,
+"seg": "E5",
+"i": 106,
+"tr": "fade"
+},
+{
+"s": "leak",
+"mode": "sit",
+"start": 762.335,
+"end": 768.9,
+"seg": "E5",
+"i": 107,
+"tr": "fade"
+},
+{
+"s": "surface",
+"who": "slip",
+"cam": "static",
+"start": 768.9,
+"end": 775.012,
+"seg": "E5a",
+"i": 108,
+"tr": "cut"
+},
+{
+"s": "clinic",
+"mode": "splint",
+"start": 775.012,
+"end": 784.18,
+"seg": "E5a",
+"i": 109,
+"tr": "cut"
+},
+{
+"s": "printer",
+"start": 784.18,
+"end": 793.674,
+"seg": "E6",
+"i": 110,
+"tr": "zoom"
+},
+{
+"s": "solarLens",
+"start": 793.674,
+"end": 803.96,
+"seg": "E6",
+"i": 111,
+"tr": "cut"
+},
+{
+"s": "washer",
+"start": 803.96,
+"end": 821.01,
+"seg": "E6a",
+"i": 112,
+"tr": "cut"
+},
+{
+"s": "galley",
+"mood": "silent",
+"start": 821.01,
+"end": 828.491,
+"seg": "E7",
+"i": 113,
+"tr": "soft"
+},
+{
+"s": "galley",
+"mood": "goodthing",
+"start": 828.491,
+"end": 834.726,
+"seg": "E7",
+"i": 114,
+"tr": "fade"
+},
+{
+"s": "greenhouse",
+"grow": 1,
+"mode": "tomato",
+"start": 834.726,
+"end": 840.96,
+"seg": "E7",
+"i": 115,
+"tr": "fade"
+},
+{
+"s": "moraleChart",
+"start": 840.96,
+"end": 857.54,
+"seg": "E7a",
+"i": 116,
+"tr": "zoom"
+},
+{
+"s": "bones",
+"start": 857.54,
+"end": 863.858,
+"seg": "E8",
+"i": 117,
+"tr": "zoom"
+},
+{
+"s": "treadmill",
+"start": 863.858,
+"end": 871.439,
+"seg": "E8",
+"i": 118,
+"tr": "fade"
+},
+{
+"s": "clinic",
+"mode": "ultrasound",
+"start": 871.439,
+"end": 879.02,
+"seg": "E8",
+"i": 119,
+"tr": "cut"
+},
+{
+"s": "surface",
+"who": "none",
+"flare": 1,
+"cam": "push",
+"start": 879.02,
+"end": 886.92,
+"seg": "E8a",
+"i": 120,
+"tr": "whip"
+},
+{
+"s": "shelter",
+"start": 886.92,
+"end": 902.72,
+"seg": "E8a",
+"i": 121,
+"tr": "cut"
+},
+{
+"s": "chapter",
+"big": "YEAR THREE",
+"sub": "DAY 730",
+"tr": "dip",
+"start": 902.72,
+"end": 905.86,
+"seg": "F1",
+"i": 122
+},
+{
+"s": "eclipse",
+"mode": "approach",
+"start": 905.86,
+"end": 910.51,
+"seg": "F2",
+"i": 123,
+"tr": "fade"
+},
+{
+"s": "eclipse",
+"mode": "close",
+"start": 910.51,
+"end": 923.525,
+"seg": "F3",
+"i": 124,
+"tr": "soft"
+},
+{
+"s": "eclipse",
+"mode": "diagram",
+"start": 923.525,
+"end": 931.66,
+"seg": "F3",
+"i": 125,
+"tr": "fade"
+},
+{
+"s": "eclipse",
+"mode": "ring",
+"start": 931.66,
+"end": 949.36,
+"seg": "F3a",
+"i": 126,
+"tr": "soft"
+},
+{
+"s": "eclipse",
+"mode": "window",
+"start": 949.36,
+"end": 956.23,
+"seg": "F4",
+"i": 127,
+"tr": "soft"
+},
+{
+"s": "greenhouse",
+"grow": 1,
+"mode": "beard",
+"start": 956.23,
+"end": 962.083,
+"seg": "F5",
+"i": 128,
+"tr": "whip"
+},
+{
+"s": "party",
+"mode": "cake",
+"start": 962.083,
+"end": 967.936,
+"seg": "F5",
+"i": 129,
+"tr": "cut"
+},
+{
+"s": "party",
+"mode": "football",
+"start": 967.936,
+"end": 974.96,
+"seg": "F5",
+"i": 130,
+"tr": "cut"
+},
+{
+"s": "party",
+"mode": "guitar",
+"start": 974.96,
+"end": 983.633,
+"seg": "F5a",
+"i": 131,
+"tr": "fade"
+},
+{
+"s": "party",
+"mode": "rock",
+"start": 983.633,
+"end": 994.04,
+"seg": "F5a",
+"i": 132,
+"tr": "cut"
+},
+{
+"s": "debrisEarth",
+"mode": "meteors",
+"start": 994.04,
+"end": 1002.354,
+"seg": "F6",
+"i": 133,
+"tr": "cut"
+},
+{
+"s": "debrisEarth",
+"mode": "clear",
+"start": 1002.354,
+"end": 1008.75,
+"seg": "F6",
+"i": 134,
+"tr": "cut"
+},
+{
+"s": "debrisEarth",
+"mode": "cleanup",
+"start": 1008.75,
+"end": 1023.4,
+"seg": "F6a",
+"i": 135,
+"tr": "zoom"
+},
+{
+"s": "chapter",
+"big": "YEAR FOUR",
+"sub": "DAY 1,312",
+"tr": "dip",
+"start": 1023.4,
+"end": 1029.41,
+"seg": "G1",
+"i": 136
+},
+{
+"s": "debrisEarth",
+"mode": "gap",
+"start": 1029.41,
+"end": 1034.879,
+"seg": "G2",
+"i": 137,
+"tr": "fade"
+},
+{
+"s": "launch",
+"phase": "night",
+"start": 1034.879,
+"end": 1039.85,
+"seg": "G2",
+"i": 138,
+"tr": "cut"
+},
+{
+"s": "telescope",
+"mode": "launch",
+"start": 1039.85,
+"end": 1046.559,
+"seg": "G3",
+"i": 139,
+"tr": "cut"
+},
+{
+"s": "bunk",
+"mode": "awake",
+"start": 1046.559,
+"end": 1051.72,
+"seg": "G3",
+"i": 140,
+"tr": "cut"
+},
+{
+"s": "telescope",
+"mode": "star",
+"start": 1051.72,
+"end": 1057.775,
+"seg": "G3a",
+"i": 141,
+"tr": "soft"
+},
+{
+"s": "surface",
+"who": "stand",
+"n": 6,
+"star": 1,
+"cam": "push",
+"start": 1057.775,
+"end": 1065.04,
+"seg": "G3a",
+"i": 142,
+"tr": "fade"
+},
+{
+"s": "capsuleLanding",
+"phase": "land",
+"start": 1065.04,
+"end": 1069.814,
+"seg": "G4",
+"i": 143,
+"tr": "whip"
+},
+{
+"s": "capsuleLanding",
+"phase": "hatch",
+"start": 1069.814,
+"end": 1075.89,
+"seg": "G4",
+"i": 144,
+"tr": "cut"
+},
+{
+"s": "capsuleLanding",
+"phase": "seats",
+"start": 1075.89,
+"end": 1082.704,
+"seg": "G4a",
+"i": 145,
+"tr": "whip"
+},
+{
+"s": "greenhouse",
+"grow": 1,
+"mode": "pilot",
+"start": 1082.704,
+"end": 1090.88,
+"seg": "G4a",
+"i": 146,
+"tr": "cut"
+},
+{
+"s": "surface",
+"who": "walk",
+"n": 1,
+"cam": "driftR",
+"start": 1090.88,
+"end": 1097.392,
+"seg": "G5",
+"i": 147,
+"tr": "soft"
+},
+{
+"s": "footprints",
+"mode": "old",
+"start": 1097.392,
+"end": 1106.51,
+"seg": "G5",
+"i": 148,
+"tr": "fade"
+},
+{
+"s": "capsuleOut",
+"earth": 300,
+"home": 1,
+"start": 1106.51,
+"end": 1110.809,
+"seg": "G6",
+"i": 149,
+"tr": "fade"
+},
+{
+"s": "splashdown",
+"start": 1110.809,
+"end": 1117.257,
+"seg": "G6",
+"i": 150,
+"tr": "cut"
+},
+{
+"s": "rehab",
+"mode": "stretcher",
+"start": 1117.257,
+"end": 1122.63,
+"seg": "G6",
+"i": 151,
+"tr": "cut"
+},
+{
+"s": "bones",
+"mode": "after",
+"start": 1122.63,
+"end": 1129.11,
+"seg": "G6a",
+"i": 152,
+"tr": "soft"
+},
+{
+"s": "rehab",
+"mode": "walk",
+"start": 1129.11,
+"end": 1139.64,
+"seg": "G6a",
+"i": 153,
+"tr": "fade"
+},
+{
+"s": "blueSky",
+"start": 1139.64,
+"end": 1149.15,
+"seg": "G7",
+"i": 154,
+"tr": "soft"
+},
+{
+"s": "nephew",
+"start": 1149.15,
+"end": 1161.02,
+"seg": "G7a",
+"i": 155,
+"tr": "soft"
+},
+{
+"s": "moonDistance",
+"start": 1161.02,
+"end": 1175.56,
+"seg": "G8",
+"i": 156,
+"tr": "soft"
+},
+{
+"s": "beachMoon",
+"start": 1175.56,
+"end": 1185.93,
+"seg": "G9",
+"i": 157,
+"tr": "soft"
+}
+],
+"segs": [
+{
+"id": "A1",
+"start": 1.0,
+"end": 14.3,
+"v": 1.0,
+"text": "You signed up for six months on the Moon. Eight people. One small base at the lunar south pole. Good pay, and a view nobody on Earth will ever have."
+},
+{
+"id": "A2",
+"start": 14.3,
+"end": 26.64,
+"v": 14.3,
+"text": "The deal was simple. A ship brings you. A ship takes you home. And every few months, a cargo lander drops food out of the sky."
+},
+{
+"id": "A3",
+"start": 26.64,
+"end": 40.32,
+"v": 27.84,
+"text": "Then, on day seventy-one, something happened four hundred thousand kilometres away. And for four years, no rocket on Earth could reach you."
+},
+{
+"id": "A4",
+"start": 40.32,
+"end": 46.83,
+"v": 40.32,
+"text": "You stayed for four years."
+},
+{
+"id": "B0",
+"start": 46.83,
+"end": 73.75,
+"v": 46.83,
+"text": "Before any of that, there's training. Two years of it. You practise moonwalks at the bottom of a giant swimming pool in Houston, weighted so you float the way you will on the Moon. You learn to fix a toilet, pull a tooth and cut hair. And you spend a week in a dark cave with your crew, so the psychologists can see who cracks first."
+},
+{
+"id": "B1",
+"start": 73.75,
+"end": 85.64,
+"v": 73.75,
+"text": "It starts on a launch pad in Florida. Ten minutes of shaking. Then silence. And your pencil floats up off your knee."
+},
+{
+"id": "B1a",
+"start": 85.64,
+"end": 105.47,
+"v": 85.64,
+"text": "The rocket is taller than a thirty-storey building. At liftoff, it pushes you into your seat with three times your own weight. Your cheeks pull back. Your arms feel like sandbags. And then, eight minutes later, it all just stops."
+},
+{
+"id": "B2",
+"start": 105.47,
+"end": 114.47,
+"v": 105.47,
+"text": "The trip takes three days. On the second night, you look back, and the whole Earth fits behind your thumb."
+},
+{
+"id": "B2a",
+"start": 114.47,
+"end": 129.78,
+"v": 114.47,
+"text": "Four people, in a capsule the size of a minivan. You eat tortillas instead of bread, because bread makes crumbs, and crumbs float into everything: your eyes, the air filters, the electronics."
+},
+{
+"id": "B3",
+"start": 129.78,
+"end": 142.31,
+"v": 129.78,
+"text": "You land on the rim of a crater called Shackleton. Up here on the rim, the sun almost never sets. Down in the crater, it has never risen at all."
+},
+{
+"id": "B3a",
+"start": 142.31,
+"end": 160.13,
+"v": 142.31,
+"text": "The last hundred metres are the worst. The engine blasts the dust sideways faster than a bullet. A sandblaster that would strip the paint off anything nearby. That's why the landing pad sits a full kilometre from the base."
+},
+{
+"id": "B4",
+"start": 160.13,
+"end": 176.15,
+"v": 160.13,
+"text": "Your first step outside feels wrong. You weigh one sixth of what you weigh at home. Walking doesn't work, so you hop, like a kid on a trampoline. You fall over twice before lunch."
+},
+{
+"id": "B5",
+"start": 176.15,
+"end": 195.27,
+"v": 176.15,
+"text": "The sky is black, even in full sunlight. There's no air to scatter the light. And on the horizon, low and blue, sits the Earth. It doesn't rise. It doesn't set. It just hangs there, month after month."
+},
+{
+"id": "B5a",
+"start": 195.27,
+"end": 217.05,
+"v": 195.27,
+"text": "A day on the Moon lasts about a month. Two weeks of sunlight, then two weeks of night. But here at the pole, the sun never climbs high. It circles the horizon, round and round, and your shadow stretches thirty metres across the ground."
+},
+{
+"id": "B5b",
+"start": 217.05,
+"end": 236.18,
+"v": 217.05,
+"text": "Your spacesuit is a tiny spaceship. On Earth, it weighs more than a hundred kilos. Inside, cold water runs through tubes sewn into your underwear, to carry away your body heat. Putting it on takes forty minutes. Taking it off takes longer."
+},
+{
+"id": "B6",
+"start": 236.18,
+"end": 251.47,
+"v": 236.18,
+"text": "The base is four white modules, buried under two metres of moon dust. The Moon has no air and no magnetic field to stop radiation from the sun. The dust is your shield."
+},
+{
+"id": "B7",
+"start": 251.47,
+"end": 268.85,
+"v": 251.47,
+"text": "Inside, it's a tiny town. Eight bunks. A galley. A clinic with one doctor. A workshop with a 3D printer. And a greenhouse the size of a garage, glowing pink under LED lights."
+},
+{
+"id": "B7a",
+"start": 268.85,
+"end": 286.17,
+"v": 268.85,
+"text": "Every day runs on a schedule written by mission control. Wake up at seven, Houston time. Two hours of exercise. Eight hours of work. And dinner together, every night, because the psychologists insist on it."
+},
+{
+"id": "B8",
+"start": 286.17,
+"end": 295.81,
+"v": 286.17,
+"text": "You're the life support engineer. Your job is to keep eight people breathing. And that starts with ice."
+},
+{
+"id": "B9",
+"start": 295.81,
+"end": 310.21,
+"v": 295.81,
+"text": "Down in the crater, where sunlight hasn't touched the ground for billions of years, it's colder than minus one hundred and eighty degrees. And frozen into the dirt down there is water."
+},
+{
+"id": "B10",
+"start": 310.21,
+"end": 324.5,
+"v": 310.21,
+"text": "A rover scrapes up the frozen soil and hauls it up the slope. You bake it, catch the vapour, and you have water. Split the water with electricity, and you have oxygen to breathe."
+},
+{
+"id": "B10a",
+"start": 324.5,
+"end": 339.05,
+"v": 324.5,
+"text": "But there's not much ice down there. A few per cent of the soil, at best. So for one bucket of water, the rover has to dig twenty buckets of frozen dirt, every single day."
+},
+{
+"id": "B11",
+"start": 339.05,
+"end": 359.85,
+"v": 339.05,
+"text": "Nothing is wasted. Sweat in the air is caught and cleaned. Urine is distilled back into drinking water. \"Yesterday's coffee is tomorrow's coffee,\" the commander says. Nobody laughs the first time. Everyone laughs by the tenth."
+},
+{
+"id": "B11a",
+"start": 359.85,
+"end": 381.75,
+"v": 359.85,
+"text": "Then there's the air. Every breath you breathe out adds carbon dioxide to the room. Too much of it, and you get headaches, then confusion, then worse. Machines scrub it out, day and night. They're the first thing you check every morning, and the last thing you check every night."
+},
+{
+"id": "B12",
+"start": 381.75,
+"end": 402.66,
+"v": 381.75,
+"text": "And then there's the dust. Moon dust has never touched wind or water, so every grain is sharp, like crushed glass. It scratches visors and eats through glove seams. And when you take your helmet off in the airlock, the whole room smells like spent gunpowder."
+},
+{
+"id": "B12a",
+"start": 402.66,
+"end": 422.73,
+"v": 402.66,
+"text": "After every walk outside, you spend half an hour cleaning your suit with a brush and a vacuum. The Apollo astronauts stayed three days, and their suits were already wearing through. Yours has to last much longer. You just don't know that yet."
+},
+{
+"id": "C1",
+"start": 422.73,
+"end": 429.65,
+"v": 423.93,
+"text": "On day seventy-one, the call from Earth comes in at three in the morning."
+},
+{
+"id": "C1a",
+"start": 429.65,
+"end": 442.63,
+"v": 429.65,
+"text": "You wake the commander. Then everyone. Eight people in pyjamas, crowded around one screen, listening to someone in Houston trying very hard to sound calm."
+},
+{
+"id": "C2",
+"start": 442.63,
+"end": 457.29,
+"v": 442.63,
+"text": "Two old satellites have collided in low orbit. The wreckage spreads into a cloud of fragments, each one moving at almost eight kilometres a second. Ten times faster than a rifle bullet."
+},
+{
+"id": "C2a",
+"start": 457.29,
+"end": 470.74,
+"v": 457.29,
+"text": "At that speed, size doesn't matter. A fleck of paint once cracked a window on the Space Shuttle. A bolt hits like a car crash. And there are millions of pieces."
+},
+{
+"id": "C3",
+"start": 470.74,
+"end": 485.02,
+"v": 470.74,
+"text": "The fragments hit other satellites. Those break apart too. Scientists have had a name for this nightmare since 1978. The Kessler Syndrome. A chain reaction in the sky."
+},
+{
+"id": "C4",
+"start": 485.02,
+"end": 496.7,
+"v": 485.02,
+"text": "In three weeks, the space around Earth fills with hundreds of thousands of pieces of metal. And every rocket that launches has to fly straight through it."
+},
+{
+"id": "C4a",
+"start": 496.7,
+"end": 520.71,
+"v": 496.7,
+"text": "On Earth, life mostly goes on. GPS gets patchy. Weather forecasts get worse. Satellite TV goes dark. But the lights stay on, and people go to work. For almost everyone on Earth, the disaster is invisible. For you, it's a locked door."
+},
+{
+"id": "C5",
+"start": 520.71,
+"end": 532.28,
+"v": 520.71,
+"text": "The next cargo lander is cancelled. Then your ride home. Mission control says a few months. Then a year. Then nobody says a number at all."
+},
+{
+"id": "C5a",
+"start": 532.28,
+"end": 545.17,
+"v": 532.28,
+"text": "The first week, everyone is sure it's temporary. The second week, someone stops shaving. By the end of the month, nobody asks about the ride home at dinner anymore."
+},
+{
+"id": "D1",
+"start": 545.17,
+"end": 556.61,
+"v": 545.17,
+"text": "That night, the commander writes three things on the galley wall. Eight people. Two hundred and forty days of food. And a question mark."
+},
+{
+"id": "D1a",
+"start": 556.61,
+"end": 573.69,
+"v": 556.61,
+"text": "Two thousand calories a day becomes fifteen hundred. The fresh food goes first. The last apple on the Moon is cut into eight slices, and everyone eats theirs very, very slowly."
+},
+{
+"id": "D2",
+"start": 573.69,
+"end": 582.15,
+"v": 573.69,
+"text": "The ice gives you water. The water gives you air. But food has to grow."
+},
+{
+"id": "D3",
+"start": 582.15,
+"end": 602.14,
+"v": 582.15,
+"text": "In 2022, scientists planted seeds in real Moon soil brought back by Apollo. The plants grew, but they were small and stressed. So you don't grow food in moon dust. You grow it in water, fed with your own recycled waste."
+},
+{
+"id": "D3a",
+"start": 602.14,
+"end": 619.4,
+"v": 602.14,
+"text": "There are no bees on the Moon. So you pollinate every tomato flower by hand, with a small paintbrush. Later, someone discovers that an electric toothbrush works even better. It shakes the pollen loose, just like a bumblebee."
+},
+{
+"id": "D4",
+"start": 619.4,
+"end": 634.56,
+"v": 619.4,
+"text": "The greenhouse becomes the most important room on the Moon. Lettuce in thirty days. Potatoes in ninety. Wheat. Beans. Every spare corner fills with green."
+},
+{
+"id": "D4a",
+"start": 634.56,
+"end": 652.21,
+"v": 634.56,
+"text": "Even up here on the rim, there are a few days each month when the sun slips behind distant mountains. On those days the base runs on batteries, and you have to choose. Heat for the people, or light for the plants."
+},
+{
+"id": "D5",
+"start": 652.21,
+"end": 660.35,
+"v": 652.21,
+"text": "Meals get smaller. Everyone gets thinner. The doctor tracks it on a chart taped to the clinic door."
+},
+{
+"id": "D5a",
+"start": 660.35,
+"end": 674.49,
+"v": 660.35,
+"text": "The doctor makes one rule. Nobody skips a meal, ever. Hunger makes people angry. Angry people make mistakes. And on the Moon, mistakes kill."
+},
+{
+"id": "D6",
+"start": 674.49,
+"end": 690.62,
+"v": 674.49,
+"text": "Calls with home still work. The signal takes a little over one second each way, so every conversation has a small hole in it. You say \"I love you.\" You wait. And then it comes back."
+},
+{
+"id": "D6a",
+"start": 690.62,
+"end": 707.91,
+"v": 690.62,
+"text": "You miss your sister's wedding. You watch it on a screen, a second behind everyone else. When they kiss, the whole room cheers, and you clap alone in the dark, a moment too late."
+},
+{
+"id": "E1",
+"start": 707.91,
+"end": 710.5,
+"v": 709.11,
+"text": "Year two."
+},
+{
+"id": "E2",
+"start": 710.5,
+"end": 715.4,
+"v": 710.5,
+"text": "At two in the afternoon, the floor starts to shake."
+},
+{
+"id": "E3",
+"start": 715.4,
+"end": 730.38,
+"v": 715.4,
+"text": "The Moon has quakes too. Most are tiny. But because the Moon is dry and stiff, a strong one makes it ring like a bell. Apollo instruments recorded quakes that lasted more than ten minutes."
+},
+{
+"id": "E3a",
+"start": 730.38,
+"end": 741.49,
+"v": 730.38,
+"text": "Some of these quakes may come from the Moon slowly shrinking as its insides cool, wrinkling its crust like the skin of a drying grape."
+},
+{
+"id": "E4",
+"start": 741.49,
+"end": 750.3,
+"v": 741.49,
+"text": "This one lasts eight. A seal cracks in module three, and the air starts hissing out."
+},
+{
+"id": "E5",
+"start": 750.3,
+"end": 768.9,
+"v": 750.3,
+"text": "You find the leak with a stick of incense. The smoke drifts straight toward the crack. You patch it with a sheet of rubber and a lot of tape. Then you sit on the floor, shaking, long after the Moon has stopped."
+},
+{
+"id": "E5a",
+"start": 768.9,
+"end": 784.18,
+"v": 768.9,
+"text": "A week later, the rover driver slips on a slope and cracks his wrist. There's no X-ray machine. The doctor feels the bones with her fingers, sets them, and prints a splint that fits his arm exactly."
+},
+{
+"id": "E6",
+"start": 784.18,
+"end": 803.96,
+"v": 784.18,
+"text": "Spare parts run out next, so you make them. The 3D printer turns plastic waste into clips, valves and glove buckles. Outside, a giant lens focuses sunlight onto moon dust until it melts into bricks."
+},
+{
+"id": "E6a",
+"start": 803.96,
+"end": 821.01,
+"v": 803.96,
+"text": "Your clothes were never meant to be washed. On the Space Station, astronauts wear a shirt for weeks and then throw it away. You can't throw anything away. So you build a washing machine out of a food box and a hand crank."
+},
+{
+"id": "E7",
+"start": 821.01,
+"end": 840.96,
+"v": 821.01,
+"text": "Year two is when the quiet gets in. Some days, nobody talks at breakfast. So you start a rule. Every night, everyone says one good thing out loud. Some nights it's very small. \"The tomatoes are red.\" It counts."
+},
+{
+"id": "E7a",
+"start": 840.96,
+"end": 857.54,
+"v": 840.96,
+"text": "Psychologists who study long missions have a name for this. The third-quarter effect. Morale drops hardest after the halfway point. The problem is, you have no idea where your halfway point is."
+},
+{
+"id": "E8",
+"start": 857.54,
+"end": 879.02,
+"v": 857.54,
+"text": "In low gravity, your bones slowly thin. So you run two hours a day on a treadmill, strapped down with bungee cords. The calcium your bones lose can turn into kidney stones, and in year two, the doctor breaks one up with sound waves, guided by a hospital on a video call."
+},
+{
+"id": "E8a",
+"start": 879.02,
+"end": 902.72,
+"v": 879.02,
+"text": "Then the sun throws a storm at you. A burst of radiation, with about thirty minutes of warning. All eight of you squeeze into the smallest room on the base, surrounded by water tanks, because water stops radiation. You stay there for two days, playing cards, listening to the dosimeter click."
+},
+{
+"id": "F1",
+"start": 902.72,
+"end": 905.86,
+"v": 903.92,
+"text": "Year three."
+},
+{
+"id": "F2",
+"start": 905.86,
+"end": 910.51,
+"v": 905.86,
+"text": "One morning, the Earth moves in front of the sun."
+},
+{
+"id": "F3",
+"start": 910.51,
+"end": 931.66,
+"v": 910.51,
+"text": "From Earth, this is a lunar eclipse, the red Moon. From here, you see the other side of it. The Earth turns black, and a thin ring of red fire lights up around its edge. Every sunrise and every sunset on Earth, all at once."
+},
+{
+"id": "F3a",
+"start": 931.66,
+"end": 949.36,
+"v": 931.66,
+"text": "That red is the same red you see at sunset back home. It's sunlight, bent through the thin blue skin of air around the planet. The air that eight billion people are breathing, right now, without you."
+},
+{
+"id": "F4",
+"start": 949.36,
+"end": 956.23,
+"v": 949.36,
+"text": "Eight people stand at the window, and for an hour, nobody says a word."
+},
+{
+"id": "F5",
+"start": 956.23,
+"end": 974.96,
+"v": 956.23,
+"text": "By now, your beard is long, the greenhouse feeds you, and the base is home. There are birthday cakes made from Moon-grown wheat. There's football in the long tunnel, where one kick sends the ball the whole length of the module."
+},
+{
+"id": "F5a",
+"start": 974.96,
+"end": 994.04,
+"v": 974.96,
+"text": "Someone builds a guitar from a shelf panel and fishing line. Everyone learns three songs. And the geologist finds a pale rock on the crater rim that's four point four billion years old. Older than almost anything you could pick up on Earth."
+},
+{
+"id": "F6",
+"start": 994.04,
+"end": 1008.75,
+"v": 994.04,
+"text": "And back on Earth, the sky is slowly cleaning itself. The lowest fragments brush the top of the atmosphere, slow down, and burn up as shooting stars. Every month, there are fewer."
+},
+{
+"id": "F6a",
+"start": 1008.75,
+"end": 1023.4,
+"v": 1008.75,
+"text": "And engineers on Earth go to war with the junk. Nets that catch it. Harpoons that spear it. Small spacecraft that grab dead satellites and drag them down to burn."
+},
+{
+"id": "G1",
+"start": 1023.4,
+"end": 1029.41,
+"v": 1024.6,
+"text": "Year four. Day one thousand three hundred and twelve."
+},
+{
+"id": "G2",
+"start": 1029.41,
+"end": 1039.85,
+"v": 1029.41,
+"text": "Mission control finds a gap. A narrow lane through the thinning debris. They build a capsule with extra shielding, and they launch."
+},
+{
+"id": "G3",
+"start": 1039.85,
+"end": 1051.72,
+"v": 1039.85,
+"text": "You watch through the telescope. A tiny spark lifts off a tiny blue planet. Then you wait three days, and you barely sleep."
+},
+{
+"id": "G3a",
+"start": 1051.72,
+"end": 1065.04,
+"v": 1051.72,
+"text": "On the third night, you see it with your own eyes. A tiny moving star, crossing the black sky. Somebody starts crying. Then everybody does."
+},
+{
+"id": "G4",
+"start": 1065.04,
+"end": 1075.89,
+"v": 1065.04,
+"text": "It lands two kilometres from the base. When the hatch opens, the first thing the pilot hands you is a bag of fresh oranges."
+},
+{
+"id": "G4a",
+"start": 1075.89,
+"end": 1090.88,
+"v": 1075.89,
+"text": "The capsule has eight seats. It was built for exactly this flight. The pilot looks at your beard and laughs. Then she walks into the greenhouse, and she stops laughing."
+},
+{
+"id": "G5",
+"start": 1090.88,
+"end": 1106.51,
+"v": 1090.88,
+"text": "Before you leave, you walk out one last time. Your footprints from the first week are still there, sharp as the day you made them. There's no wind here. They'll still be there in a million years."
+},
+{
+"id": "G6",
+"start": 1106.51,
+"end": 1122.63,
+"v": 1106.51,
+"text": "Three days later, in the ocean off California, they lift you out of the capsule, and Earth's gravity lands on you like a wet sandbag. Six times heavier than you're used to. You can't stand up for a week."
+},
+{
+"id": "G6a",
+"start": 1122.63,
+"end": 1139.64,
+"v": 1122.63,
+"text": "Your bones have lost a tenth of their strength. Even your heart has shrunk a little, because it didn't have to work as hard. It takes months of walking, swimming and lifting before your body remembers Earth."
+},
+{
+"id": "G7",
+"start": 1139.64,
+"end": 1149.15,
+"v": 1139.64,
+"text": "But the air smells like salt and rain. And the sky, for the first time in four years, is blue."
+},
+{
+"id": "G7a",
+"start": 1149.15,
+"end": 1161.02,
+"v": 1149.15,
+"text": "Your nephew was two when you left. He's six now. He asks if you saw any aliens. You tell him no. And then you tell him about the footprints."
+},
+{
+"id": "G8",
+"start": 1161.02,
+"end": 1175.56,
+"v": 1161.02,
+"text": "One last fact. The Moon is drifting away from Earth, almost four centimetres every year. In the four years you were gone, it moved fifteen centimetres further from home."
+},
+{
+"id": "G9",
+"start": 1175.56,
+"end": 1185.93,
+"v": 1175.56,
+"text": "You came back anyway."
+}
+]
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moon · engine preview</title>
+<style>
+  html, body { margin: 0; background: #07090f; color: #dfe6f2; font: 14px "Segoe UI", sans-serif; }
+  .wrap { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+  h1 { font: 600 20px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 2px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: #8d99ad; }
+  canvas#out { width: 100%; aspect-ratio: 16/9; display: block; background: #000; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .bar { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+  button { background: #1b2333; color: #fff; border: 1px solid #2c3850; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  button:hover { background: #24304a; }
+  input[type=range] { flex: 1; accent-color: #ffcf5a; }
+  #tc { font: 13px Consolas, monospace; color: #9fb0c8; min-width: 120px; text-align: right; }
+  .chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .chips button { padding: 6px 12px; font-size: 13px; }
+  #fps { color: #6f7d93; font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>YOU STAYED FOR FOUR YEARS · ENGINE PREVIEW</h1>
+  <p class="sub">New cinematic engine: WebGL planet, bloom + grade + grain, parallax camera, rigged lit characters. Live render in the browser (the final video renders at 1080p/30).</p>
+  <canvas id="out" width="1920" height="1080"></canvas>
+  <div class="bar"><button id="play">❚❚ Pause</button><input id="seek" type="range" min="0" max="1000" value="0"><span id="tc">0.0 s</span></div>
+  <div class="chips" id="chips"></div>
+  <div id="fps"></div>
+</div>
+<script type="module">
+  import { boot } from "./main.js";
+  const out = document.getElementById("out");
+  const TL = await boot(out, new URLSearchParams(location.search).get("tl"));
+  let t = 0, playing = true, last = performance.now(), frames = 0, fpsT = last;
+  const seek = document.getElementById("seek"), tc = document.getElementById("tc"), btn = document.getElementById("play");
+  btn.onclick = () => { playing = !playing; btn.textContent = playing ? "❚❚ Pause" : "▶ Play"; };
+  seek.oninput = () => { t = seek.value / 1000 * TL.duration; };
+  const chips = document.getElementById("chips");
+  TL.shots.forEach(s => { const b = document.createElement("button"); b.textContent = s.s; b.onclick = () => { t = s.start + .01; }; chips.appendChild(b); });
+  function loop(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (playing) { t += dt; if (t >= TL.duration) t = 0; }
+    window.render(t); seek.value = t / TL.duration * 1000; tc.textContent = t.toFixed(1) + " / " + TL.duration.toFixed(0) + " s";
+    frames++; if (now - fpsT > 1000) { document.getElementById("fps").textContent = `preview ${frames} fps`; frames = 0; fpsT = now; }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
