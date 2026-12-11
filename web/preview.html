@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <title>Moon · full video preview</title>
 <style>
   html, body { margin: 0; background: #07090f; color: #dfe6f2; font: 14px "Segoe UI", sans-serif; }
@@ -35,7 +36,10 @@
   import { boot } from "./main.js";
   const out = document.getElementById("out");
   const TL = await boot(out, new URLSearchParams(location.search).get("tl") || "timeline.json");
-  const au = new Audio("mix.m4a"); au.preload = "auto";
+  // load the soundtrack into memory: the dev server has no HTTP range support, so streaming audio can't seek
+  const au = new Audio(); au.preload = "auto"; const btn0 = document.getElementById("play"); btn0.disabled = true; btn0.textContent = "Loading sound…";
+  fetch("mix.m4a").then(r => r.blob()).then(b => { au.src = URL.createObjectURL(b); btn0.disabled = false; btn0.textContent = "▶ Play"; })
+    .catch(() => { btn0.disabled = false; btn0.textContent = "▶ Play (no sound)"; });
   let t = 0, playing = false, last = performance.now(), frames = 0, fpsT = last, cc = true;
   const $ = id => document.getElementById(id), seek = $("seek"), tc = $("tc"), btn = $("play"), subEl = $("sub");
   const fmt = x => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
@@ -51,7 +55,7 @@
   let lastSub = "";
   function loop(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (playing) { t = !au.paused && au.readyState > 2 ? au.currentTime : t + dt; if (t >= TL.duration) { playing = false; btn.textContent = "▶ Play"; } }
+    if (playing) { t = !au.paused && !au.seeking && au.readyState > 2 ? au.currentTime : t + dt; if (t >= TL.duration) { playing = false; btn.textContent = "▶ Play"; } }
     window.render(t); seek.value = t / TL.duration * 10000; tc.textContent = fmt(t) + " / " + fmt(TL.duration);
     const L = cc ? lines.find(l => t >= l[0] && t < l[1]) : null, s = L ? L[2] : "";
     if (s !== lastSub) { subEl.innerHTML = s ? `<span>${s}</span>` : ""; lastSub = s; }
