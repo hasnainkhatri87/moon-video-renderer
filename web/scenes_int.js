@@ -4,6 +4,7 @@ import { PAL, starfield, spaceBg, text, F, texturize, moduleInterior, lightCone,
 import { drawPlanet } from "./gl.js";
 import { person, pose, A, CREW, chair, handAt } from "./rig.js";
 import { lowerThird, glassCard, infoBg } from "./ui.js";
+import { lunar } from "./scenes_ext.js";
 
 const GOLD = "#ffcf5a", CYAN = "#7fd8ff", RED = "#ff5a4a", GREEN = "#6be38a", PINK = "#ff5fd2", ORANGE = "#ff8a3d";
 const fadeIn = (t, t0, d = .5) => sstep(t0, t0 + d, t);
@@ -1374,11 +1375,12 @@ export const INT = {
           if (t > .6) { g.fillStyle = "#fff"; circle(g, bx, by, br); g.fill(); g.fillStyle = "#1b1e24"; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + t * 6; circle(g, bx + Math.cos(a) * br * .55, by + Math.sin(a) * br * .55, br * .22); g.fill(); } }
           else { g.fillStyle = "#fff"; circle(g, W * .46, H * .9, 50); g.fill(); } });
         S.screen(g => hud(g, t, .4, "FOOTBALL IN THE LONG TUNNEL", "ONE KICK · THE WHOLE MODULE", GREEN)); return; }
-      if (mode === "rock") { S.cam = camAt("pushBig", p);
-        S.layer(3, g => { g.fillStyle = "#020309"; g.fillRect(-W, -H, W * 3, H * 3); starfield(g, 181, 600, W * 1.6, H * 1.6, .5); g.fillStyle = lgrad(g, 0, H * .5, 0, H, [[0, "#8d8a86"], [1, "#2c2a2c"]]); g.beginPath(); g.moveTo(-W, H * .62); g.bezierCurveTo(W * .2, H * .5, W * .6, H * .66, W * 2, H * .54); g.lineTo(W * 2, H * 2); g.lineTo(-W, H * 2); g.fill(); }, { blur: 5 });
+      if (mode === "rock") { S.cam = camAt({ from: { z: 1.0, y: 10 }, to: { z: 1.08, y: -10 } }, p);
+        lunar(S, { ex: W * .8, ey: H * .26, er: 54, sx: W * .08, sy: H * .46 });
+        S.layer(1.25, g => { g.fillStyle = "rgba(2,3,8,.35)"; g.fillRect(-W, -H, W * 3, H * 3); });
         S.layer(1.2, g => { const cx = W * .5, cy = H * .62, tilt = Math.sin(t * .6) * .05; g.save(); g.translate(cx, cy); g.rotate(tilt);
           // EVA glove cradling the pale rock: cuff from the right, palm under, thumb over the left, fingers curled in front
-          g.fillStyle = "#b9bec6"; rr(g, 180, 10, 460, 190, 80); g.fill(); g.fillStyle = "#e0412f"; g.fillRect(400, 10, 26, 190); g.fillStyle = "#9aa3af"; rr(g, 170, 0, 50, 210, 20); g.fill();
+          g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.shadowOffsetY = 24; g.fillStyle = "#b9bec6"; rr(g, 180, 10, 460, 190, 80); g.fill(); g.shadowColor = "transparent"; g.fillStyle = lgrad(g, 0, 10, 0, 200, [[0, "rgba(255,255,255,.35)"], [.4, "rgba(255,255,255,0)"], [1, "rgba(0,0,0,.35)"]]); rr(g, 180, 10, 460, 190, 80); g.fill(); g.fillStyle = "#e0412f"; g.fillRect(400, 10, 26, 190); g.fillStyle = "#9aa3af"; rr(g, 170, 0, 50, 210, 20); g.fill();
           g.fillStyle = lgrad(g, -260, 0, 240, 160, [[0, "#eef0f3"], [1, "#a3abb6"]]); g.beginPath(); g.moveTo(200, 20); g.bezierCurveTo(120, 150, -200, 170, -250, 90); g.bezierCurveTo(-270, 50, -230, 20, -180, 30); g.lineTo(200, 40); g.closePath(); g.fill();
           g.fillStyle = lgrad(g, -140, -150, 140, 60, [[0, "#f4f1ea"], [1, "#a7a39b"]]); g.beginPath(); g.moveTo(-150, 20); g.lineTo(-70, -130); g.lineTo(50, -110); g.lineTo(150, -20); g.lineTo(80, 60); g.lineTo(-80, 60); g.closePath(); g.fill();
           g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.moveTo(-70, -130); g.lineTo(50, -110); g.lineTo(-10, -50); g.closePath(); g.fill(); g.fillStyle = "rgba(0,0,0,.12)"; g.beginPath(); g.moveTo(80, 60); g.lineTo(150, -20); g.lineTo(60, 10); g.closePath(); g.fill();

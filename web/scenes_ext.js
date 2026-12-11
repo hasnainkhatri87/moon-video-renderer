@@ -132,7 +132,7 @@ function terr2X(g, name, lit, mk) {
   if (lit < 1) terrX(g, name + "D", mk(false));
   if (lit > 0) { const a = g.globalAlpha; g.globalAlpha = a * lit; terrX(g, name + "L", mk(true)); g.globalAlpha = a; }
 }
-function lunar(S, o = {}) {
+export function lunar(S, o = {}) {
   const t = S.t, sunA = o.sunA ?? 1;
   const lit = o.lit ?? (sunA > .3 ? 1 : 0), sd = o.sunDir ?? -1;
   S.layer(Infinity, g => { spaceBg(g, "#020309"); starfield(g, o.starSeed || 5, 1100, W * 1.6, H * 1.6, o.stars ?? .55); milky(g, (o.stars ?? .55) * .9 - .1); if (o.sky) o.sky(g); });
@@ -911,6 +911,12 @@ export const EXT = {
         g.save(); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 5; i++) { const a = 2.4 + i * .13 + Math.sin(t * .2 + i) * .02; g.fillStyle = `rgba(255,248,225,${.05 * k})`; g.beginPath(); g.moveTo(W * .85, H * .1); g.lineTo(W * .85 + Math.cos(a - .03) * 2400, H * .1 + Math.sin(a - .03) * 2400); g.lineTo(W * .85 + Math.cos(a + .03) * 2400, H * .1 + Math.sin(a + .03) * 2400); g.fill(); } g.restore(); });
       S.layer(4, g => { g.globalAlpha = k; for (let i = 0; i < 7; i++) { const x = ((i * 340 + t * 16) % (W * 1.8)) - W * .35, y = H * (.12 + (i % 3) * .14); cloud(g, x, y, .7 + (i % 3) * .3, i + 3); } g.globalAlpha = 1;
         for (let i = 0; i < 3; i++) { const x = (W * .25 + t * 55 + i * 90) % (W * 1.4), y = H * .36 + i * 30 + Math.sin(t * 3 + i) * 8, f = 10 * Math.abs(Math.sin(t * 6 + i)); g.strokeStyle = `rgba(42,49,64,${k})`; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 20, y); g.quadraticCurveTo(x - 10, y - f, x, y); g.quadraticCurveTo(x + 10, y - f, x + 20, y); g.stroke(); } });
+      // the sea below (salt air), a ship rail behind you
+      S.layer(3, g => { const hz = H * .8; g.globalAlpha = k; g.fillStyle = lgrad(g, 0, hz, 0, H * 1.3, [[0, "#3a7fc0"], [.4, "#1f5f9e"], [1, "#0d3a66"]]); g.fillRect(-W, hz, W * 3, H);
+        g.fillStyle = lgrad(g, 0, hz - 40, 0, hz + 6, [[0, "rgba(220,235,250,0)"], [1, "rgba(220,235,250,.5)"]]); g.fillRect(-W, hz - 40, W * 3, 46);
+        g.save(); g.globalCompositeOperation = "lighter"; const R = rng(4); for (let i = 0; i < 120; i++) { const y = hz + 6 + Math.pow(R(), 1.4) * H * .3, x = W * .85 + (R() - .5) * (200 + (y - hz) * 3) + Math.sin(t * 1.5 + i) * 6; g.fillStyle = `rgba(255,250,230,${(.3 + .4 * Math.sin(t * 3 + i * 1.7)) * .5})`; g.fillRect(x, y, 10 + R() * 30, 2); } g.restore(); g.globalAlpha = 1; });
+      S.layer(1.6, g => { g.globalAlpha = k; const ry = H * .86; g.strokeStyle = "#e6eaf0"; g.lineWidth = 9; g.beginPath(); g.moveTo(-W, ry); g.lineTo(W * 2, ry); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(-W, ry + 60); g.lineTo(W * 2, ry + 60); g.stroke();
+        for (let x = -100; x < W + 200; x += 170) { g.lineWidth = 7; g.beginPath(); g.moveTo(x, ry); g.lineTo(x, H * 1.2); g.stroke(); } g.globalAlpha = 1; }, { blur: 3 });
       S.layer(1.2, g => { const P = A.idle(t * .5, 2); P.smile = lerp(.3, 1, k); P.blink = lerp(0, .9, inv(D * .4, D * .6, t)); P.head = -.12; person(g, { x: W * .5, y: H * 1.16, sc: 1.45, c: Object.assign({}, CREW.you, { beard: 1 }), P, view: "front", light: { a: -Math.PI / 2 + .5, rim: "#fff6dc", rimA: .6, amt: .25 } }); });
       S.screen(g => { text(g, "BLUE", W / 2, H * .5, { size: 64, w: 300, track: 40 + 20 * E.out3(inv(D * .35, D, t)), a: fadeIn(t, D * .35, 1.2) * .92 }); text(g, "FOR THE FIRST TIME IN FOUR YEARS", W / 2, H * .57, { size: 22, w: 400, track: 8, col: "rgba(255,255,255,.8)", a: fadeIn(t, D * .55, 1) }); });
     },
