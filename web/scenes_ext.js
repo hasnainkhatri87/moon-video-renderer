@@ -885,19 +885,18 @@ export const EXT = {
         for (let row = 0; row < 26; row++) { const u = row / 25, y = hz + 6 + Math.pow(u, 1.8) * (H * .62), amp = 1.5 + u * 10, len = 40 + u * 220, sp = 10 + u * 50, R = rng(row + 3);
           g.strokeStyle = `rgba(4,30,60,${.05 + u * .1})`; g.lineWidth = 1 + u * 5; g.beginPath(); for (let x = -W * .3; x < W * 1.3; x += len / 6) { const yy = y + Math.sin(x / len * TAU + t * (1 + u) + row) * amp; x <= -W * .3 ? g.moveTo(x, yy) : g.lineTo(x, yy); } g.stroke();
           for (let k = 0; k < 10 + row; k++) { const x = (R() * W * 1.6 + t * sp * (R() < .5 ? 1 : -.4)) % (W * 1.6) - W * .3, w = len * (.3 + R() * .5); g.strokeStyle = `rgba(230,244,255,${(.1 + u * .25) * (.5 + .5 * Math.sin(t * 1.4 + k + row))})`; g.lineWidth = .8 + u * 2.2; g.beginPath(); g.moveTo(x, y - amp * .6); g.quadraticCurveTo(x + w / 2, y - amp * 1.4, x + w, y - amp * .6); g.stroke(); } }
-        // recovery ship with its crane reaching for the capsule
-        const shx = W * .72, shy = hz + 70; g.fillStyle = "#e8e2d8"; g.beginPath(); g.moveTo(shx - 40, shy - 40); g.lineTo(shx + 380, shy - 40); g.lineTo(shx + 350, shy); g.lineTo(shx - 10, shy); g.fill(); g.fillStyle = "#26323f"; g.fillRect(shx + 180, shy - 96, 120, 56); g.fillStyle = "#9cc3e6"; for (let w = 0; w < 4; w++) g.fillRect(shx + 192 + w * 26, shy - 86, 16, 10);
-        g.fillStyle = "#c63a2a"; g.fillRect(shx - 10, shy - 8, 360, 8); g.strokeStyle = "#ffcf5a"; g.lineWidth = 7; g.beginPath(); g.moveTo(shx + 40, shy - 40); g.lineTo(shx - 60, shy - 160); g.stroke(); g.strokeStyle = "#333"; g.lineWidth = 2; g.beginPath(); g.moveTo(shx - 60, shy - 160); g.lineTo(shx - 60, shy - 160 + 80 + 40 * E.io2(p)); g.stroke();
-        g.fillStyle = "rgba(255,255,255,.5)"; ell(g, shx + 170, shy + 4, 220, 6); g.fill();
+        recoveryShip(g, W * .64, hz + 74, .95, t, p);
       });
       S.layer(1.3, g => { const bob = Math.sin(t * 1.5) * 8, x = W * .4, y = H * .74 + bob;
-        // deflated chutes floating beside it
-        g.fillStyle = "rgba(224,65,47,.85)"; ell(g, x - 330, y + 30, 150, 22, .05); g.fill(); g.fillStyle = "rgba(255,255,255,.85)"; ell(g, x - 280, y + 26, 70, 14, .05); g.fill(); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 200, y + 24); g.lineTo(x - 70, y - 40); g.stroke();
+        floatChutes(g, x - 300, y + 30, t);
         capsuleCraft(g, x, y, 1.05, { rot: Math.sin(t) * .06, gold: true });
         g.fillStyle = "#f08a24"; rr(g, x - 135, y - 14, 270, 30, 14); g.fill(); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(x - 120, y - 12, 240, 5);
         // the divers' boat bobbing alongside
         const bx = x + 330, by = y + 34 + Math.sin(t * 1.7 + 1) * 6; g.fillStyle = "rgba(255,255,255,.5)"; ell(g, bx, by + 8, 130, 10); g.fill(); g.fillStyle = "#f07a1c"; g.beginPath(); g.moveTo(bx - 110, by - 18); g.lineTo(bx + 120, by - 18); g.quadraticCurveTo(bx + 150, by - 10, bx + 110, by + 6); g.lineTo(bx - 100, by + 6); g.closePath(); g.fill(); g.fillStyle = "#2a2d33"; g.fillRect(bx - 100, by - 22, 210, 6);
-        for (const [dx, h] of [[-50, 46], [0, 50], [46, 44]]) { g.fillStyle = "#1a1d24"; rr(g, bx + dx - 11, by - 22 - h, 22, h, 9); g.fill(); circle(g, bx + dx, by - 30 - h, 11); g.fill(); g.fillStyle = "#e9edf2"; g.fillRect(bx + dx - 10, by - 40 - h, 12, 4); }
+        [[-52, "#c58b5c", 1], [2, "#e0b08a", -1], [54, "#8a5a3a", 1]].forEach(([dx, skin, fc], k) => { const P = A.idle(t + k, k); P.armF = k === 1 ? [1.9 + Math.sin(t * 3) * .2, .4] : [.7, .9]; P.smile = .5;
+          person(g, { x: bx + dx, y: by - 4, sc: .36, face: fc, slot: 4 + k, c: { skin, hair: "#16120f", style: "short", outfit: "#15181e", accent: "#f08a24", casual: true }, P, light: { a: -1.1, rim: "#fff4dc", rimA: .7, amt: .3 }, shadow: false }); });
+        g.fillStyle = "#f08a24"; g.beginPath(); g.moveTo(bx - 112, by - 14); g.lineTo(bx + 122, by - 14); g.quadraticCurveTo(bx + 150, by - 6, bx + 112, by + 8); g.lineTo(bx - 102, by + 8); g.closePath(); g.fill();
+        g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(bx - 102, by + 1, 214, 7); g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(bx - 108, by - 14, 228, 3);
         g.fillStyle = "rgba(255,255,255,.65)"; ell(g, x, y + 18, 190, 16); g.fill(); for (let i = 0; i < 3; i++) { const ph = fract(t * .5 + i / 3); g.strokeStyle = `rgba(255,255,255,${.5 * (1 - ph)})`; g.lineWidth = 2; ell(g, x, y + 20, 190 + ph * 160, 16 + ph * 14); g.stroke(); } });
       S.screen(g => { hud(g, t, .5, "PACIFIC OCEAN · OFF CALIFORNIA", "SPLASHDOWN", CYAN); chip(g, W - 120, 130, "EARTH'S GRAVITY · 6× HEAVIER", "#ff8a3d", fadeIn(t, D * .84), "right"); });
     },
@@ -1529,4 +1528,45 @@ function bootPrint(g, x, y, s, k, flip) {
   for (let i = 0; i < 9; i++) { const xx = -118 + i * 29; g.strokeStyle = "rgba(35,33,35,.5)"; g.lineWidth = 8; g.beginPath(); g.moveTo(xx, -36); g.lineTo(xx + 10, 0); g.lineTo(xx, 36); g.stroke();
     g.strokeStyle = "rgba(220,210,195,.35)"; g.lineWidth = 3; g.beginPath(); g.moveTo(xx + 7, -36); g.lineTo(xx + 17, 0); g.lineTo(xx + 7, 36); g.stroke(); }
   g.restore();
+}
+
+
+// ---------- splashdown props
+function recoveryShip(g, x, y, s, t, p) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = "rgba(255,255,255,.55)"; ell(g, 160, 6, 300, 9); g.fill();
+  for (let i = 0; i < 4; i++) { g.strokeStyle = `rgba(255,255,255,${.35 - i * .08})`; g.lineWidth = 2; g.beginPath(); g.moveTo(-20 - i * 30, 2 + i * 4); g.lineTo(-160 - i * 70, 10 + i * 8); g.stroke(); }
+  // hull: dark grey with a red boot stripe, flared bow on the right
+  g.fillStyle = lgrad(g, 0, -60, 0, 4, [[0, "#9aa3ae"], [.5, "#6f7884"], [1, "#4a525c"]]);
+  g.beginPath(); g.moveTo(-60, -52); g.lineTo(380, -58); g.quadraticCurveTo(420, -56, 430, -48); g.lineTo(392, 0); g.lineTo(-40, 0); g.closePath(); g.fill();
+  g.fillStyle = "#b8352a"; g.beginPath(); g.moveTo(-44, -6); g.lineTo(398, -6); g.lineTo(392, 0); g.lineTo(-40, 0); g.closePath(); g.fill();
+  g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(-56, -52, 430, 3);
+  g.fillStyle = "#e8eaee"; text(g, "RECOVERY", 300, -30, { size: 18, w: 700, track: 3, col: "#e8eaee" });
+  // superstructure with bridge windows, mast, radar, antennas
+  g.fillStyle = lgrad(g, 0, -150, 0, -52, [[0, "#d9dde3"], [1, "#aeb5bf"]]); rr(g, 150, -150, 170, 98, 6); g.fill();
+  g.fillStyle = lgrad(g, 0, -196, 0, -150, [[0, "#e6e9ee"], [1, "#bfc5ce"]]); rr(g, 180, -196, 120, 48, 5); g.fill();
+  g.fillStyle = "#1c2a3a"; for (let k = 0; k < 6; k++) rr(g, 186 + k * 19, -186, 15, 14, 2), g.fill();
+  g.fillStyle = "#2a3a4c"; for (let k = 0; k < 5; k++) for (let r = 0; r < 2; r++) { g.fillRect(162 + k * 30, -134 + r * 30, 18, 12); }
+  g.strokeStyle = "#3a414a"; g.lineWidth = 5; g.beginPath(); g.moveTo(240, -196); g.lineTo(240, -280); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(218, -258); g.lineTo(262, -258); g.stroke();
+  g.save(); g.translate(240, -282); g.rotate(t * 1.8); g.fillStyle = "#e9edf2"; g.fillRect(-26, -3, 52, 6); g.restore();
+  // helideck aft with its marking, crane forward reaching for the capsule
+  g.fillStyle = "#59616c"; g.fillRect(-58, -60, 170, 8); g.strokeStyle = "#ffd60a"; g.lineWidth = 2; circle(g, 26, -58, 30); g.stroke();
+  g.strokeStyle = "#f0b020"; g.lineWidth = 9; g.beginPath(); g.moveTo(370, -56); g.lineTo(470, -190); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(360, -56); g.lineTo(440, -150); g.stroke();
+  g.strokeStyle = "#2a2a2e"; g.lineWidth = 2; g.beginPath(); g.moveTo(470, -190); g.lineTo(470, -190 + 70 + 40 * E.io2(p)); g.stroke();
+  g.fillStyle = "#ffd60a"; rr(g, 462, -126 + 40 * E.io2(p), 16, 12, 3); g.fill();
+  // small figures on deck
+  for (let k = 0; k < 4; k++) { const xx = 60 + k * 26; g.fillStyle = k % 2 ? "#f08a24" : "#2a3a4c"; rr(g, xx - 5, -78, 10, 20, 4); g.fill(); g.fillStyle = "#d8a27a"; circle(g, xx, -82, 4); g.fill(); }
+  g.restore();
+}
+function floatChutes(g, x, y, t) {
+  // three deflated main parachutes lying on the swell: orange/white gores, wet sheen, lines trailing to the capsule
+  [[0, 0, 1], [140, -14, .8], [-120, 10, .9]].forEach(([dx, dy, s], k) => {
+    const cx = x + dx, cy = y + dy + Math.sin(t * 1.3 + k) * 4;
+    g.save(); g.translate(cx, cy); g.scale(s, s * .32); g.rotate(Math.sin(t * .4 + k) * .05);
+    for (let j = 0; j < 12; j++) { const a0 = j / 12 * TAU, a1 = (j + 1) / 12 * TAU; g.fillStyle = j % 2 ? "#f2f2ee" : "#e8562a"; g.beginPath(); g.moveTo(0, 0);
+      g.arc(0, 0, 130 + Math.sin(t * 1.1 + j + k) * 6, a0, a1); g.closePath(); g.fill(); }
+    g.fillStyle = rgrad(g, -30, -40, 10, 140, [[0, "rgba(255,255,255,.35)"], [1, "rgba(0,0,0,.25)"]]); circle(g, 0, 0, 132); g.fill();
+    g.restore();
+    g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.5; for (let j = 0; j < 4; j++) { g.beginPath(); g.moveTo(cx + 40 * s, cy + (j - 2) * 6); g.quadraticCurveTo(x + 220, y + 30, x + 300 - 30, y - 14 + j * 4); g.stroke(); }
+  });
 }
