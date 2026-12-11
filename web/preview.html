@@ -36,10 +36,7 @@
   import { boot } from "./main.js";
   const out = document.getElementById("out");
   const TL = await boot(out, new URLSearchParams(location.search).get("tl") || "timeline.json");
-  // load the soundtrack into memory: the dev server has no HTTP range support, so streaming audio can't seek
-  const au = new Audio(); au.preload = "auto"; const btn0 = document.getElementById("play"); btn0.disabled = true; btn0.textContent = "Loading sound…";
-  fetch("mix.m4a").then(r => r.blob()).then(b => { au.src = URL.createObjectURL(b); btn0.disabled = false; btn0.textContent = "▶ Play"; })
-    .catch(() => { btn0.disabled = false; btn0.textContent = "▶ Play (no sound)"; });
+  const au = new Audio("mix.m4a"); au.preload = "auto";   // served with HTTP Range support (serve.py) so seeking works
   let t = 0, playing = false, last = performance.now(), frames = 0, fpsT = last, cc = true;
   const $ = id => document.getElementById(id), seek = $("seek"), tc = $("tc"), btn = $("play"), subEl = $("sub");
   const fmt = x => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
