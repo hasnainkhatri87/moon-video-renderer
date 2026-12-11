@@ -29,29 +29,55 @@ export class Post {
     const gl = this.gl = out.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false });
     this.buf = quad(gl); this.src = tex(gl);
     this.a = fbo(gl, W / 4, H / 4); this.b = fbo(gl, W / 4, H / 4); this.c = fbo(gl, W / 8, H / 8); this.d = fbo(gl, W / 8, H / 8);
+    this.e = fbo(gl, W / 16, H / 16); this.f = fbo(gl, W / 16, H / 16);
+    // static paper/print texture (tileable value noise, fine tooth + soft mottling), built once
+    { const N = 256, im = new Uint8Array(N * N * 4), R = rng(91), lat = (n) => { const a = new Float32Array(n * n); for (let i = 0; i < n * n; i++) a[i] = R(); return a; };
+      const oct = [[8, .38, lat(8)], [32, .3, lat(32)], [128, .22, lat(128)], [256, .1, lat(256)]];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = 0;
+        for (const [n, w, L] of oct) { const fx = x * n / N, fy = y * n / N, ix = Math.floor(fx), iy = Math.floor(fy), ux = fx - ix, uy = fy - iy, sx = ux * ux * (3 - 2 * ux), sy = uy * uy * (3 - 2 * uy);
+          const A = L[(iy % n) * n + ix % n], B = L[(iy % n) * n + (ix + 1) % n], C = L[((iy + 1) % n) * n + ix % n], D = L[((iy + 1) % n) * n + (ix + 1) % n];
+          v += w * (A + (B - A) * sx + (C - A) * sy + (A - B - C + D) * sx * sy); }
+        const i = (y * N + x) * 4; im[i] = im[i + 1] = im[i + 2] = Math.round(clamp(v) * 255); im[i + 3] = 255; }
+      this.paper = tex(gl, 0, 0, gl.LINEAR, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, im); }
     this.pBright = prog(gl, `in vec2 uv; out vec4 o; uniform sampler2D s; uniform float th; uniform vec2 px;
       void main(){ vec3 c=vec3(0.); for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){ c+=texture(s,uv+vec2(i,j)*px).rgb; } c/=9.;
         float l=max(c.r,max(c.g,c.b)); o=vec4(c*smoothstep(th,th+.25,l),1.); }`);
     this.pBlur = prog(gl, `in vec2 uv; out vec4 o; uniform sampler2D s; uniform vec2 d;
       void main(){ vec3 c=texture(s,uv).rgb*.227; c+=(texture(s,uv+d*1.385).rgb+texture(s,uv-d*1.385).rgb)*.316; c+=(texture(s,uv+d*3.23).rgb+texture(s,uv-d*3.23).rgb)*.070; o=vec4(c,1.); }`);
-    this.pFinal = prog(gl, `in vec2 uv; out vec4 o; uniform sampler2D s, b1, b2; uniform float halo, leak, t, bloom, ca, vig, grain, expo, con, sat, fade, flash, temp, tint;
-      uniform vec3 lift, gain; uniform vec2 res;
+    this.pFinal = prog(gl, `in vec2 uv; out vec4 o; uniform sampler2D s, b1, b2, b3, pap; uniform float halo, leak, t, bloom, ca, vig, grain, expo, con, sat, fade, flash, temp, tint, paper, split;
+      uniform vec3 lift, gain, shTone, hiTone; uniform vec2 res, poff;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+      // filmic shoulder: linear below k, exponential roll-off to 1 above (no hard clip, highlights keep their hue)
+      vec3 shoulder(vec3 x){ const float k = .76; vec3 y = k + (1.-k)*(1.-exp(-(max(x, k)-k)/(1.-k))); return mix(x, y, step(k, x)); }
+      vec3 toe(vec3 x){ const float t0 = .035; vec3 y = t0*exp((min(x, t0)-t0)/t0); return mix(y, x, step(t0, x)); }
       void main(){
         vec2 q = uv; vec2 dc = q-.5; float r2 = dot(dc,dc);
-        vec2 off = dc*ca*r2*.04;
+        // lateral CA: barely-there at the default (about 1.5 px in the corners), the glitch transition pushes ca far past .5
+        vec2 off = dc*r2*(min(ca,.5)*.016 + max(ca-.5,0.)*.045);
         vec3 c = vec3(texture(s,q-off).r, texture(s,q).g, texture(s,q+off).b);
-        vec3 bl = texture(b1,q).rgb*.6 + texture(b2,q).rgb*.9;
-        c += bl*bloom; c += texture(b2,q).rgb*vec3(.35,.08,.02)*halo;
+        vec3 B2 = texture(b2,q).rgb, B3 = texture(b3,q).rgb;
+        vec3 bl = texture(b1,q).rgb*.5 + B2*.68 + B3*.42;
+        c += bl*bloom; c += (B2*.6+B3*.5)*vec3(.35,.08,.02)*halo;
         c *= expo;
         c *= vec3(1.+temp*.08+tint*.02, 1.-tint*.04, 1.-temp*.10+tint*.02);
         c = c*gain + lift*(1.-c);
         float L = dot(c, vec3(.2126,.7152,.0722));
         c = mix(vec3(L), c, sat);
+        // split toning: cool shadows, warm highlights (per-scene colours), weighted by luminance
+        c += split*(shTone*(1.-smoothstep(.0,.5,L))*smoothstep(.0,.16,L) + hiTone*smoothstep(.45,1.,L));
         c = (c-.5)*con+.5;
-        c = c/(1.+max(c-1.,0.)*.6);
+        c = toe(max(c, vec3(-.2)));
+        c = shoulder(c);
+        // print texture: fine paper tooth + soft mottling, strongest in the midtones, breaks up flat vector fills
+        float pp = texture(pap, (q*res + poff)/256.).r*.65 + texture(pap, (q*res + poff)/1024. + .37).r*.35;
+        float Lm = dot(c, vec3(.2126,.7152,.0722));
+        c *= 1. + (pp-.5)*paper*(.35 + 2.6*Lm*(1.-Lm));
         c *= mix(1., smoothstep(.95, .2, sqrt(r2)*1.25), vig);
-        float n = h(q*res + fract(t*7.13)*100.) - .5; c += n*grain*(1.1-L*.6);
+        // film grain: triangular-distributed, luminance-weighted, faint chroma
+        vec2 gp = q*res + fract(t*7.13)*100.;
+        float n = (h(gp) + h(gp + 17.31) - 1.)*.75; vec3 nc = vec3(n) + (vec3(h(gp+3.1), h(gp+5.7), h(gp+8.3)) - .5)*.18;
+        c += nc*grain*(1.15-Lm*.75);
         c = mix(c, vec3(1.), flash);
         c += vec3(1.,.55,.25)*leak*smoothstep(.9,.0,length((q-vec2(.02,.9))*vec2(1.,1.6)))*(.6+.4*sin(t*.7));
         c *= 1.-fade;
@@ -74,13 +100,22 @@ export class Post {
       pass(this.pBlur, this.d, p => { bindT(p, "s", 0, this.c.t); gl.uniform2f(p.u.d, 0, 2 / this.c.h); });
       pass(this.pBlur, this.c, p => { bindT(p, "s", 0, this.d.t); gl.uniform2f(p.u.d, 2 / this.c.w, 0); });
     }
+    // third, widest bloom level (1/16 res): soft atmospheric glow around bright sources
+    pass(this.pBlur, this.e, p => { bindT(p, "s", 0, this.c.t); gl.uniform2f(p.u.d, 1.5 / this.e.w, 0); });
+    for (let i = 0; i < 2; i++) {
+      pass(this.pBlur, this.f, p => { bindT(p, "s", 0, this.e.t); gl.uniform2f(p.u.d, 0, 2 / this.e.h); });
+      pass(this.pBlur, this.e, p => { bindT(p, "s", 0, this.f.t); gl.uniform2f(p.u.d, 2 / this.e.w, 0); });
+    }
     pass(this.pFinal, null, p => {
-      bindT(p, "s", 0, this.src); bindT(p, "b1", 1, this.a.t); bindT(p, "b2", 2, this.c.t);
+      bindT(p, "s", 0, this.src); bindT(p, "b1", 1, this.a.t); bindT(p, "b2", 2, this.c.t); bindT(p, "b3", 3, this.e.t); bindT(p, "pap", 4, this.paper);
       const f = (n, v) => gl.uniform1f(p.u[n], v);
       f("t", t); f("halo", P.halo ?? .5); f("leak", P.leak ?? 0); f("bloom", P.bloom ?? .55); f("ca", P.ca ?? .22); f("vig", P.vig ?? .55); f("grain", P.grain ?? .05);
       f("expo", P.expo ?? 1); f("con", P.con ?? 1.06); f("sat", P.sat ?? 1.05); f("fade", P.fade ?? 0); f("flash", P.flash ?? 0);
       f("temp", P.temp ?? 0); f("tint", P.tint ?? 0);
       gl.uniform3fv(p.u.lift, P.lift ?? [0.01, 0.012, 0.025]); gl.uniform3fv(p.u.gain, P.gain ?? [1, 1, 1]); gl.uniform2f(p.u.res, W, H);
+      f("paper", P.paper ?? .05); f("split", P.split ?? 1);
+      gl.uniform3fv(p.u.shTone, P.shTone ?? [-.012, .004, .022]); gl.uniform3fv(p.u.hiTone, P.hiTone ?? [.02, .008, -.016]);
+      const po = P.poff ?? 0; gl.uniform2f(p.u.poff, (po * 97.3) % 256, (po * 41.7) % 256);
     });
   }
 }

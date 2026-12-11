@@ -1,5 +1,5 @@
 // engine entry: shot libraries + editing layer (transitions, camera breathing, letterbox) + post pipeline
-import { W, H, Stage, clamp, lerp, sstep, E, fbm1, rng } from "./core.js";
+import { W, H, Stage, clamp, lerp, sstep, E, fbm1, rng, CLOCK } from "./core.js";
 import { Post, Planets } from "./gl.js";
 import { SHOTS as BASE } from "./shots.js";
 import { INFO } from "./scenes_info.js";
@@ -10,6 +10,16 @@ const SHOTS = Object.assign({}, BASE, INFO, EXT, INT);
 // interiors that get an out-of-focus foreground for depth
 const FG = new Set(["galley", "commRoom", "treadmill", "youIntro", "lifeSupport", "quake", "printer", "washer", "clinic", "airlock", "greenhouse", "party", "shelter"]);
 export { SHOTS };
+
+// per-scene-type film look: split-tone colours (shadow / highlight offsets) and print-texture strength.
+// interiors: teal shadows + warm practical highlights; exteriors: cold blue-black shadows, clean neutral-warm sun;
+// infographics: restrained so the graphics stay clean. Scene .grade / shot .grade still override.
+const TONE = {
+  int:  { shTone: [-.018, .006, .02], hiTone: [.03, .013, -.022], split: 1, paper: .055 },
+  ext:  { shTone: [-.016, -.002, .03], hiTone: [.018, .01, -.008], split: 1, paper: .045 },
+  info: { shTone: [-.01, .0, .02], hiTone: [.012, .006, -.006], split: .7, paper: .035 },
+};
+const toneFor = s => INFO[s] ? TONE.info : (INT[s] || FG.has(s) || s === "galley" || s === "crew") ? TONE.int : TONE.ext;
 
 // transition lengths (seconds)
 const TRD = { fade: .7, soft: 1.4, whip: .42, zoom: .5, glitch: .55, flash: .3, dip: .5 };
@@ -36,12 +46,12 @@ export async function boot(out, tlUrl) {
 
   function drawShot(ctx, sh, t) {
     const def = SHOTS[sh.s] || SHOTS.poleWide;
-    const S = new Stage(ctx); S.t = t - sh.start; S.dur = sh.end - sh.start; S.p = clamp(S.t / S.dur); S.planets = planets; S.post = {}; S.sh = sh;
+    const S = new Stage(ctx); S.dof = (INT[sh.s] || sh.s === "galley" || sh.s === "crew") ? .45 : 0; S.t = t - sh.start; S.dur = sh.end - sh.start; S.p = clamp(S.t / S.dur); S.planets = planets; S.post = {}; S.sh = sh;
     ctx.save(); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
     // camera breathing: a slow, tiny handheld drift on every shot so nothing is ever frozen
     const seed = (sh.i || 0) * 7.13, bx = fbm1(t * .23 + seed) * 7, by = fbm1(t * .19 + seed + 40) * 5, br = fbm1(t * .11 + seed + 80) * .0018;
     ctx.translate(W / 2, H / 2); ctx.rotate(br); ctx.scale(1.022, 1.022); ctx.translate(-W / 2 + bx, -H / 2 + by);
-    CUR.dur = S.dur; CUR.t = S.t;
+    CUR.dur = S.dur; CUR.t = S.t; CLOCK.t = t;
     // infographics: spread reveals across the shot so long shots never freeze, short ones still finish
     if (INFO[sh.s] && sh.s !== "chapter") { S.t *= clamp(7.5 / S.dur, .5, 1.5); }
     try { def.draw(S, sh);
@@ -50,7 +60,7 @@ export async function boot(out, tlUrl) {
     } catch (e) { console.error(sh.s, e.message); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#300"; ctx.fillRect(0, 0, W, H); }
     ctx.restore();
     const soft = INT[sh.s] || INFO[sh.s] || sh.s === "galley" || sh.s === "crew";
-    return Object.assign({ th: soft ? .9 : .82 }, def.grade || {}, soft ? { bloom: Math.min((def.grade || {}).bloom ?? .55, .5) } : {}, sh.grade || {}, S.post);
+    return Object.assign({ th: soft ? .9 : .82, poff: (sh.i || 0) * 3.7 }, toneFor(sh.s), def.grade || {}, soft ? { bloom: Math.min((def.grade || {}).bloom ?? .55, .5) } : {}, sh.grade || {}, S.post);
   }
   // directional smear: equal-weight average of offset copies (cheap motion blur)
   function smear(ctx, imgs, blur) {

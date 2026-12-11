@@ -1,29 +1,43 @@
 // premium layout kit: lower-thirds, infographic stage, titles, glass cards, foreground depth
 import { W, H, TAU, clamp, lerp, E, inv, sstep, rgba, glow, circle, rr, lgrad, rgrad, rng, fbm2, cached } from "./core.js";
-import { text, F } from "./art.js";
+import { text, F, speckle } from "./art.js";
 
 export const CUR = { dur: 6, t: 0 };            // set by the engine for every shot drawn
 const GOLD = "#ffcf5a", CYAN = "#7fd8ff";
 
-// animated lower third: accent bar grows, panel wipes in from the left, text slides up; exits before the cut
+// animated lower third: accent bar grows, frosted panel wipes in, each line rises out of its own mask; exits before the cut.
+// geometry is fixed: bottom edge at H-96, so the bottom ~90 px stay free for subtitles
 export function lowerThird(g, t, a, l1, l2, col = GOLD) {
   const kin = E.out5(clamp((t - a) / .7)), kout = 1 - E.in3(clamp((t - (CUR.dur - .55)) / .45)), k = kin * kout;
   if (k <= 0.001) return;
   g.save();
-  g.font = `700 44px ${F.display}`; const w2 = g.measureText(l2).width; g.font = `400 20px ${F.display}`; g.letterSpacing = "6px"; const w1 = g.measureText(l1).width; g.letterSpacing = "0px";
-  const x = 96, y = H - 214, w = Math.max(w1, w2) + 120, h = 118;
-  // panel with a soft fade to the right
-  g.save(); g.beginPath(); g.rect(x, y - 10, w * kin + 40, h + 20); g.clip(); g.globalAlpha = kout;
-  g.fillStyle = lgrad(g, x, 0, x + w + 40, 0, [[0, "rgba(6,10,22,.82)"], [.7, "rgba(6,10,22,.62)"], [1, "rgba(6,10,22,0)"]]); g.fillRect(x, y, w + 40, h);
-  g.fillStyle = lgrad(g, x, 0, x + w, 0, [[0, rgba(col, .9)], [1, rgba(col, 0)]]); g.fillRect(x, y, w, 2);
-  g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(x, y + h - 1, w * .8, 1);
-  const ty = (1 - kin) * 18;
-  circle(g, x + 34, y + 38 + ty, 5); g.fillStyle = col; g.fill(); glow(g, x + 34, y + 38 + ty, 18 + 6 * Math.sin(t * 4), col, .6);
-  text(g, l1, x + 52, y + 38 + ty, { size: 20, w: 400, align: "left", track: 6, col: "rgba(235,240,250,.72)" });
-  text(g, l2, x + 32, y + 84 + ty, { size: 44, w: 700, align: "left", col: "#ffffff", glow: "rgba(0,0,0,.6)", glowR: 12 });
+  g.font = `700 44px ${F.display}`; const w2 = g.measureText(l2).width; g.font = `500 20px ${F.display}`; g.letterSpacing = "6px"; const w1 = g.measureText(l1).width; g.letterSpacing = "0px";
+  const x = 96, y = H - 214, w = Math.max(w1 + 30, w2) + 120, h = 118, pw = w * kin + 40;
+  // soft drop shadow so the panel separates from busy backgrounds
+  g.save(); g.globalAlpha = kout * kin * .5; g.fillStyle = lgrad(g, x, 0, x + w + 40, 0, [[0, "rgba(0,0,0,.6)"], [.75, "rgba(0,0,0,.35)"], [1, "rgba(0,0,0,0)"]]); g.fillRect(x + 6, y + 10, pw, h); g.restore();
+  g.save(); g.beginPath(); g.rect(x, y - 10, pw, h + 20); g.clip(); g.globalAlpha = kout;
+  // frosted panel: deep navy with a faint vertical sheen, hairline top rule in the accent colour
+  g.fillStyle = lgrad(g, x, 0, x + w + 40, 0, [[0, "rgba(8,13,28,.86)"], [.65, "rgba(8,13,28,.7)"], [1, "rgba(8,13,28,0)"]]); g.fillRect(x, y, w + 40, h);
+  g.fillStyle = lgrad(g, 0, y, 0, y + h, [[0, "rgba(255,255,255,.07)"], [.4, "rgba(255,255,255,.015)"], [1, "rgba(255,255,255,0)"]]); g.fillRect(x, y, w + 40, h);
+  g.globalAlpha = kout * .5; g.fillStyle = g.createPattern(speckle(128, 26, 5), "repeat"); g.fillRect(x, y, w + 40, h); g.globalAlpha = kout;
+  g.fillStyle = lgrad(g, x, 0, x + w, 0, [[0, rgba(col, .95)], [.6, rgba(col, .35)], [1, rgba(col, 0)]]); g.fillRect(x, y, w, 2);
+  g.fillStyle = lgrad(g, x, 0, x + w * .8, 0, [[0, "rgba(255,255,255,.14)"], [1, "rgba(255,255,255,0)"]]); g.fillRect(x, y + h - 1, w * .8, 1);
+  // one light sweep across the panel as it lands
+  const sw = clamp((t - a - .25) / .9); if (sw > 0 && sw < 1) { const sx = x + sw * (w + 200) - 100; g.fillStyle = lgrad(g, sx - 70, 0, sx + 70, 0, [[0, "rgba(255,255,255,0)"], [.5, "rgba(255,255,255,.07)"], [1, "rgba(255,255,255,0)"]]); g.fillRect(sx - 70, y, 140, h); }
+  // lines rise out of their own masks, the second a beat later
+  const r1 = E.out5(clamp((t - a - .12) / .6)), r2 = E.out5(clamp((t - a - .22) / .65));
+  g.save(); g.beginPath(); g.rect(x, y + 20, w + 40, 36); g.clip();
+  const ty1 = (1 - r1) * 30; circle(g, x + 34, y + 38 + ty1, 4.5); g.fillStyle = col; g.fill(); glow(g, x + 34, y + 38 + ty1, 16 + 5 * Math.sin(t * 4), col, .55);
+  text(g, l1, x + 52, y + 38 + ty1, { size: 20, w: 500, align: "left", track: 6, col: "rgba(232,238,250,.78)" });
   g.restore();
-  // accent bar grows first
-  g.globalAlpha = kout; g.fillStyle = col; const bh = h * E.out3(clamp((t - a) / .35)); g.fillRect(x, y + h - bh, 5, bh); glow(g, x + 2, y + h / 2, 60, col, .25 * kin);
+  g.save(); g.beginPath(); g.rect(x, y + 58, w + 40, 52); g.clip();
+  text(g, l2, x + 32, y + 84 + (1 - r2) * 44, { size: 44, w: 700, align: "left", col: "#ffffff", glow: "rgba(0,0,0,.55)", glowR: 14 });
+  g.restore();
+  g.restore();
+  // accent bar grows first, with a hot core
+  g.globalAlpha = kout; const bh = h * E.out3(clamp((t - a) / .35));
+  g.fillStyle = col; g.fillRect(x, y + h - bh, 5, bh); g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(x + 1.5, y + h - bh, 1.5, bh);
+  glow(g, x + 2, y + h / 2, 60, col, .22 * kin);
   g.restore();
 }
 
@@ -50,21 +64,29 @@ export function frame(g, a = 1, col = CYAN) {
   for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { g.beginPath(); g.moveTo(x, y + sy * L); g.lineTo(x, y); g.lineTo(x + sx * L, y); g.stroke(); }
   g.restore();
 }
-// title block: gold kicker, big title with letter-spacing settle, animated underline
+// title block: gold kicker with a short rule, big title with letter-spacing settle + soft shadow, animated underline with a travelling glint
 export function head(g, t, title, sub, a = 1) {
   const k = E.out5(inv(.05, 1.0, t)) * a; if (k <= 0) return;
   const x = 120, y = 140; g.save(); g.globalAlpha = k;
-  if (sub) text(g, sub, x + 2, y - 46, { size: 20, w: 600, align: "left", track: 7, col: GOLD });
-  text(g, title, x, y, { size: 54, w: 700, align: "left", track: 3 + 6 * (1 - k), glow: "rgba(80,150,255,.35)", glowR: 22 });
-  g.fillStyle = lgrad(g, x, 0, x + 420, 0, [[0, GOLD], [1, "rgba(255,207,90,0)"]]); g.fillRect(x + 2, y + 40, 420 * k, 3);
+  if (sub) { g.fillStyle = GOLD; g.fillRect(x + 2, y - 47, 18 * k, 2); text(g, sub, x + 30, y - 46, { size: 20, w: 600, align: "left", track: 7, col: GOLD }); }
+  text(g, title, x + 2, y + 3, { size: 54, w: 700, align: "left", track: 3 + 6 * (1 - k), col: "rgba(0,0,0,.45)", glow: "rgba(0,0,0,.6)", glowR: 18 });
+  text(g, title, x, y, { size: 54, w: 700, align: "left", track: 3 + 6 * (1 - k), glow: "rgba(80,150,255,.3)", glowR: 22 });
+  g.fillStyle = lgrad(g, x, 0, x + 420, 0, [[0, GOLD], [.7, "rgba(255,207,90,.35)"], [1, "rgba(255,207,90,0)"]]); g.fillRect(x + 2, y + 40, 420 * k, 3);
+  const gx = x + 2 + 420 * E.io2(clamp((t - .3) / 1.4)); if (t > .3 && t < 1.7) glow(g, gx, y + 41.5, 26, "#fff3cc", .7 * k);
   g.restore();
 }
-// glass card with gradient rim, inner light and soft shadow
+// glass card: soft shadow, frosted body with tooth, top sheen, inner hairline highlight, gradient rim, faint colour glow
 export function glassCard(g, x, y, w, h, r, col = CYAN, a = 1) {
   g.save(); g.globalAlpha = a;
   g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 40; g.shadowOffsetY = 16; g.fillStyle = "rgba(12,20,40,.82)"; rr(g, x, y, w, h, r); g.fill(); g.shadowColor = "transparent";
-  g.fillStyle = lgrad(g, 0, y, 0, y + h, [[0, "rgba(255,255,255,.10)"], [.35, "rgba(255,255,255,.02)"], [1, "rgba(255,255,255,0)"]]); rr(g, x, y, w, h, r); g.fill();
+  g.save(); rr(g, x, y, w, h, r); g.clip();
+  g.fillStyle = rgrad(g, x + w * .25, y, 0, Math.max(w, h) * 1.1, [[0, rgba(col, .1)], [1, rgba(col, 0)]]); g.fillRect(x, y, w, h);
+  g.fillStyle = lgrad(g, 0, y, 0, y + h, [[0, "rgba(255,255,255,.11)"], [.3, "rgba(255,255,255,.025)"], [1, "rgba(255,255,255,0)"]]); g.fillRect(x, y, w, h);
+  g.globalAlpha = a * .6; g.fillStyle = g.createPattern(speckle(128, 26, 9), "repeat"); g.fillRect(x, y, w, h); g.globalAlpha = a;
+  g.restore();
+  g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 1; rr(g, x + 2.5, y + 2.5, w - 5, h - 5, Math.max(0, r - 2)); g.stroke();
   g.strokeStyle = lgrad(g, x, y, x + w, y + h, [[0, rgba(col, .85)], [.5, rgba(col, .15)], [1, rgba(col, .5)]]); g.lineWidth = 2; rr(g, x, y, w, h, r); g.stroke();
+  g.strokeStyle = lgrad(g, x, 0, x + w, 0, [[0, "rgba(255,255,255,0)"], [.3, "rgba(255,255,255,.45)"], [.6, "rgba(255,255,255,0)"]]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + r, y + .6); g.lineTo(x + w - r, y + .6); g.stroke();
   g.restore();
 }
 // out-of-focus foreground for interiors: a rail + cable framing one corner, bokeh specks (draw in a near layer with blur)

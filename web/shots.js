@@ -5,21 +5,26 @@ import { PAL, starfield, spaceBg, sunDisc, terrainLayer, ridgeY, baseModules, ro
 import { drawPlanet } from "./gl.js";
 import { fract } from "./core.js";
 import { person, pose, A, CREW, mixPose, chair } from "./rig.js";
+import { shipX, sunX, milky, earthX, terrX, massif, fgRocksX } from "./scenes_ext.js";
 
 export const SHOTS = {
   // the Moon from space, camera drifting toward the south pole, a tiny ship crossing
   moonApproach: {
-    grade: { bloom: .7, temp: .2, con: 1.1, vig: .7 },
+    grade: { bloom: .75, temp: .12, con: 1.14, vig: .74, halo: .5 },
     draw(S, sh) {
-      const { t, p } = S; S.cam = camAt({ from: { z: 1 }, to: { z: 1.18, y: 40 } }, p, E.io2);
-      S.layer(Infinity, g => { spaceBg(g); starfield(g, 3, 1600); });
-      S.layer(6, g => { drawPlanet(g, S.planets, W * .5, H * .58, 470, { moon: true, rot: 2.1 + t * .012, tilt: -.55, sun: [-.85, .15, .5] }); });
-      S.layer(1.4, g => {
-        const x = lerp(W * .2, W * .8, p), y = H * .26 + Math.sin(p * 3) * 10;
-        g.fillStyle = "#e9edf2"; rr(g, x - 4, y - 4, 14, 8, 3); g.fill(); g.fillStyle = "#9aa3af"; g.fillRect(x - 10, y - 2.5, 6, 5);
-        glow(g, x - 14, y, 22, "#9fd8ff", .7);
-      });
-      
+      const { t, p } = S; S.cam = camAt({ from: { z: 1.0, x: -30, y: -10 }, to: { z: 1.2, x: 30, y: 60 } }, p, E.io2);
+      S.layer(Infinity, g => { spaceBg(g); starfield(g, 3, 1600); milky(g, .8, -.32); });
+      S.layer(40, g => earthX(g, S, W * .87, H * .16, 30, { sun: [-.95, .25, .1], halo: .7, rot: 3.2 + t * .02 }));
+      S.layer(24, g => sunX(g, W * .02, H * .05, 30, 1));
+      S.layer(6, g => { const mx = W * .55, my = H * .66, mr = 520;
+        glow(g, mx - mr * .35, my - mr * .35, mr * 1.6, "#ffe2b8", .06);
+        drawPlanet(g, S.planets, mx, my, mr, { moon: true, rot: 2.1 + t * .012, tilt: .08, sun: [-.8, .45, .4] });
+        // hot sunlit limb + faint earthshine on the night side
+        g.save(); g.globalCompositeOperation = "lighter"; g.lineWidth = 6; g.strokeStyle = lgrad(g, mx - mr, my - mr, mx + mr * .2, my, [[0, "rgba(255,240,215,.55)"], [1, "rgba(255,240,215,0)"]]); g.beginPath(); g.arc(mx, my, mr - 2, Math.PI * .85, Math.PI * 1.7); g.stroke();
+        g.restore(); g.save(); circle(g, mx, my, mr); g.clip(); g.globalCompositeOperation = "lighter"; g.fillStyle = rgrad(g, mx + mr * .6, my - mr * .1, mr * .2, mr * 1.1, [[0, "rgba(70,95,150,.07)"], [1, "rgba(70,95,150,0)"]]); g.fillRect(mx - mr, my - mr, mr * 2, mr * 2); g.restore(); });
+      // the ship, close to camera, gliding toward the south pole; it fires a short braking pulse mid-shot
+      S.layer(.85, g => { const k = E.io2(p), x = lerp(W * .06, W * .42, k), y = lerp(H * .27, H * .4, k) + Math.sin(t * .7) * 4, burn = Math.max(0, Math.sin(clamp((t - 1.6) / 1.4) * Math.PI)) * .7;
+        glow(g, x, y, 260, "#cfe4ff", .06); shipX(g, x, y, .95, .36 + Math.sin(t * .5) * .015, { t, burn, rcs: 1 }); });
     },
   },
   // the south pole: low sun skimming the horizon, Earth low and blue, base on the rim, you hopping in the foreground
@@ -82,9 +87,11 @@ export const SHOTS = {
       S.layer(Infinity, g => { spaceBg(g, "#020309"); starfield(g, 8, 1500, W * 1.6, H * 1.6, .8); });
       S.layer(12, g => { glow(g, ex, ey, 520, "#3f8fff", .14); glow(g, ex, ey, 240, "#6fb4ff", .18);
         drawPlanet(g, S.planets, ex, ey, 160, { rot: 3.3 + t * .015, tilt: .4, sun: [-.9, .1, .45], lights: 1, cloudRot: t * .01 }); });
-      S.layer(9, g => { glow(g, -40, rimY - 30, 900, "#ffcf8a", .22); glow(g, -40, rimY - 20, 260, "#fff0d0", .45);
+      S.layer(Infinity, g => milky(g, .7, -.5));
+      S.layer(9, g => { sunX(g, W * .015, rimY - 44, 22, 1, { burst: .8 }); glow(g, -40, rimY - 30, 900, "#ffcf8a", .16);
         const o = g.globalCompositeOperation; g.globalCompositeOperation = "lighter"; g.fillStyle = lgrad(g, 0, 0, W * .9, 0, [[0, "rgba(255,226,180,.5)"], [1, "rgba(255,226,180,0)"]]); g.fillRect(-40, rimY - 32, W * .9, 3); g.globalCompositeOperation = o; });
-      S.layer(2, g => terrainLayer(g, "titleRim2", { seed: 21, y: rimY, amp: 46, col: "#4b4844", hi: "#e6dccb", lo: "#0b0a0c", sun: -1, craters: 4, rocks: 10, light: "#ffe7c2" }));
+      S.layer(10, g => massif(g, "titleM", { seed: 41, y: rimY - 30, amp: 120, n: 6, sun: -1, light: "#ffe2bc", dark: "#121219", peaks: [[W * .1, .8, 220], [W * .55, .55, 260], [W * .95, .9, 240]] }));
+      S.layer(2, g => terrX(g, "titleRim3", { seed: 21, y: rimY, amp: 46, col: "#4a4743", mid: "#34322f", hi: "#e6dccb", lo: "#0b0a0c", sun: -1, craters: 18, rocks: 22, light: "#ffe7c2", fall: .5, swells: 4 }));
       S.layer(1.8, g => {
         // a trail of bootprints leading to where you stand
         for (let k = 0; k < 16; k++) { const x = fx - 60 - k * 46, y = ridgeY(21, rimY, 46, x) + 22 + k * 4 + (k % 2) * 7; if (x < -40) break;
@@ -93,6 +100,7 @@ export const SHOTS = {
           light: { a: Math.PI + .1, rim: "#ffd9a0", rimA: 1, amt: .85, shadow: "#141c34", cel: .55, celCol: "#10162a", tint: "#4a5f8a", tintA: .28 } });
         glow(g, fx, ridgeY(21, rimY, 46, fx) - 60, 140, "#9fc8ff", .12);
       });
+      fgRocksX(S, 21, { spots: [[-120, 1.1], [W + 40, 1.0]], blur: 12 });
       S.screen(g => {
         const a1 = sstep(.4, 1.2, t), a2 = sstep(1.1, 2.0, t), k = E.out5(inv(1.1, 2.4, t)), cx = W * .34, cy = H * .3;
         text(g, "YOU STAYED FOR", cx, cy - 92, { size: 44, w: 400, track: 20 - 6 * a1, a: a1 * .9, col: "#e8eef8" });
@@ -110,44 +118,7 @@ export const SHOTS = {
       const { t, p } = S, dur = S.dur, mood = sh.mood || "dinner", sad = mood === "quiet" || mood === "silent" || mood === "stubble";
       const beard = mood === "stubble" ? .35 : mood === "silent" || mood === "goodthing" ? .55 : 0;
       if (mood === "wall") { galleyWall(S, t, p, dur); return; }
-      S.cam = camAt({ from: { x: -40, z: 1.0 }, to: { x: 30, z: 1.08 } }, p, E.io2);
-      S.layer(2.2, g => { moduleInterior(g, { t, win: { x: W * .8, y: H * .3, r: 150 }, planets: S.planets, drawPlanet, key: "galley" }); if (sad) { g.fillStyle = "rgba(3,5,12,.5)"; g.fillRect(-W, -H, W * 3, H * 3); } });
-      S.layer(1.6, g => { lightCone(g, W * .45, 30, 240, 1000, H * .9, "#ffd9a0", sad ? .045 : .12, t, sad ? 20 : 60); glow(g, W * .45, 40, 280, "#ffe2b0", sad ? .18 : .5); });
-      S.layer(1.1, g => {
-        const L = { a: -Math.PI / 2 - .4, rim: sad ? "#c9d4ea" : "#ffd7a0", rimA: sad ? .45 : .8, amt: sad ? .62 : .42, shadow: "#0d1226", cel: .3, tint: sad ? "#5a7aaa" : "#ff9a40", tintA: sad ? .08 : .05 };
-        const seatY = H * .74, sc = 1.0;
-        const seated = [["kenji", W * .22, 1], ["priya", W * .36, 1], ["sam", W * .6, -1], ["doc", W * .74, -1]];
-        const laugh = mood === "laugh" ? sstep(.6, 1.1, t) : mood === "goodthing" ? sstep(2.0, 2.6, t) * .45 : mood === "dinner" ? .25 + .15 * Math.sin(t * .7) : 0;
-        seated.forEach(([k, x, f], i) => {
-          chair(g, x - f * 18, seatY, sc, f);
-          const P = A.sit(t + i * 1.7, i); P.armF = [1.05, .95]; P.armB = [1.0, 1.0];
-          P.smile = sad ? -.25 : lerp(.15, 1, laugh); P.open = laugh * (.35 + .3 * Math.abs(Math.sin(t * 9 + i))); P.head += laugh * Math.sin(t * 8 + i) * .05 - .04; P.look = [.9, -.3];
-          if (mood === "joke") { P.smile = i === 2 ? .05 : -.05; P.brow = i === 0 ? .5 : -.1; P.look = [.9, -.4]; P.open = 0; }
-          if (sad) { P.head = .26; P.look = [.3, .9]; P.brow = -.35; P.open = 0; }
-          if (mood === "goodthing" && k === "priya") { P.smile = .85; P.open = t > 1.0 && t < 2.6 ? .35 * Math.abs(Math.sin(t * 8)) : 0; P.look = [.9, -.4]; P.head = -.05; }
-          person(g, { x, y: seatY, sc, c: Object.assign({}, CREW[k], beard && k !== "priya" && k !== "doc" ? { beard: Math.max(CREW[k].beard || 0, beard) } : {}), P, face: f, slot: i % 2, light: L, shadow: false });
-        });
-        const ty = seatY - 52;
-        g.fillStyle = "rgba(0,0,0,.35)"; ell(g, W * .48, H * .95, 760, 30); g.fill();
-        g.fillStyle = "#2b3346"; g.fillRect(W * .48 - 640, ty + 24, 1280, 150);
-        g.fillStyle = lgrad(g, 0, ty, 0, ty + 30, [[0, sad ? "#47516a" : "#556179"], [1, "#3a4356"]]); rr(g, W * .48 - 680, ty, 1360, 30, 10); g.fill();
-        g.fillStyle = sad ? "rgba(200,215,240,.18)" : "rgba(255,225,180,.35)"; rr(g, W * .48 - 680, ty, 1360, 5, 3); g.fill();
-        const small = mood === "silent" || mood === "goodthing" ? .8 : 1.15;
-        tray(g, W * .24, ty + 2, small); tray(g, W * .38, ty + 2, small); tray(g, W * .58, ty + 2, small); tray(g, W * .72, ty + 2, small);
-        mug(g, W * .31, ty + 4, 1.2, "#e9e4da", sad ? 0 : 1, t); mug(g, W * .66, ty + 4, 1.2, "#d94a3a", sad ? 0 : 1, t + 1);
-        if (mood === "goodthing") { const k = E.outBack(clamp((t - 1.0) / .5)) * (1 - sstep(dur - .5, dur - .1, t)); if (k > 0) {
-          const s2 = "“The tomatoes are red.”"; g.font = "600 40px " + F.display; const w2 = g.measureText(s2).width + 90, bx = W * .38, by = H * .28;
-          g.save(); g.translate(bx, by + 60); g.scale(k, k); g.translate(-bx, -by - 60); g.globalAlpha = clamp(k);
-          g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 30; g.shadowOffsetY = 10; g.fillStyle = "#f3efe4"; rr(g, bx - w2 / 2, by - 48, w2, 96, 48); g.fill(); g.shadowColor = "transparent";
-          g.beginPath(); g.moveTo(bx - 40, by + 40); g.lineTo(bx - 50, by + 96); g.lineTo(bx + 6, by + 44); g.fill();
-          text(g, s2, bx, by, { size: 40, w: 600, col: "#1b2030" }); g.restore(); } }
-        // the commander stands at the head of the table
-        const P = A.idle(t, 9);
-        if (sad) { P.armF = [.4, .9]; P.smile = -.2; P.look = [-.4, .7]; P.head = .2; P.brow = -.3; }
-        else { P.armF = [1.35 + Math.sin(t * 2) * .05, 1.2]; P.smile = mood === "joke" ? .75 : .8; P.brow = .6;
-          P.open = mood === "joke" ? .35 * Math.abs(Math.sin(t * 7)) * sstep(1.5, 1.7, t) * (1 - sstep(4.6, 4.9, t)) : laugh * .5; P.look = [-.4, 0]; }
-        person(g, { x: W * .48, y: H * 1.02, sc: 1.12, c: Object.assign({}, CREW.cmdr), P, face: 1, slot: 2, light: L, prop: sad ? null : (g2, hx, hy) => mug(g2, hx + 16, hy + 12, 1.2, "#ffcf5a", 1, t) });
-      });
+      galleyRoom(S, sh, mood, sad, beard);
       if (mood === "joke") S.screen(g => { const k = sstep(1.5, 2.0, t) * (1 - sstep(dur - .45, dur - .05, t)); if (k <= 0) return;
         const s2 = "Yesterday's coffee is tomorrow's coffee.", y = H * .15; g.font = `italic 400 46px ${F.serif}`; const w2 = g.measureText(s2).width + 170;
         glassCard(g, W / 2 - w2 / 2, y - 62, w2, 124, 22, "#ffcf5a", k * .95);
@@ -194,13 +165,17 @@ export const SHOTS = {
       evs.forEach(e => { e.par = 1 + Math.floor(R1() * 89); const par = objs[e.par]; par.dead = Math.min(par.dead, e.te);
         for (let j = 0; j < e.n; j++) { const w = par.w * (1 + (R1() - .5) * .3); objs.push({ R: par.R * (1 + (R1() - .5) * .08), th0: par.th0 + par.w * e.te - w * e.te, inc: par.inc + (R1() - .5) * .14, node: par.node + (R1() - .5) * .14, w, born: e.te, dead: 99, frag: true }); } });
       const pts = [];
-      for (const o of objs) { if (t < o.born || t > o.dead) continue; const [x, y, z] = proj(o.R, o.th0 + o.w * t, o.inc, o.node); pts.push([x, y, z, o.frag, t - o.born]); }
-      const drawPts = front => S.layer(5, g => { for (const [x, y, z, fr, age] of pts) { if ((z > 0) !== front) continue; if (!front && Math.hypot(x - cx, y - cy) < re) continue;
-        g.fillStyle = fr ? `rgba(255,${Math.round(210 - Math.min(age, 3) * 30)},${Math.round(150 - Math.min(age, 3) * 30)},.85)` : "#cfe6ff"; const s = fr ? 2.6 : 4; g.fillRect(x - s / 2, y - s / 2, s, s); } });
-      S.layer(Infinity, g => { spaceBg(g); starfield(g, 14, 1300, W * 1.6, H * 1.6, .7); });
+      for (const o of objs) { if (t < o.born || t > o.dead) continue; const [x, y, z] = proj(o.R, o.th0 + o.w * t, o.inc, o.node), [x2, y2] = proj(o.R, o.th0 + o.w * (t - .22), o.inc, o.node); pts.push([x, y, z, o.frag, t - o.born, x2, y2]); }
+      // every object leaves a short streak along its orbit: fresh fragments hot orange, older ones cooling to grey-gold, satellites white
+      const drawPts = front => S.layer(5, g => { const buckets = [[], [], []];
+        for (const q of pts) { const [x, y, z, fr, age] = q; if ((z > 0) !== front) continue; if (!front && Math.hypot(x - cx, y - cy) < re) continue; buckets[fr ? (age < 1.6 ? 0 : 1) : 2].push(q); }
+        const st = [["rgba(255,170,90,.55)", "#ffd2a0", 2.4], ["rgba(220,200,170,.35)", "#e8dcc8", 2], ["rgba(190,220,255,.4)", "#ffffff", 3.6]];
+        buckets.forEach((B, k) => { g.strokeStyle = st[k][0]; g.lineWidth = k === 2 ? 1.6 : 1.2; g.beginPath(); for (const [x, y, , , , x2, y2] of B) { g.moveTo(x2, y2); g.lineTo(x, y); } g.stroke();
+          g.fillStyle = st[k][1]; const s = st[k][2]; for (const [x, y] of B) g.fillRect(x - s / 2, y - s / 2, s, s); }); });
+      S.layer(Infinity, g => { spaceBg(g); starfield(g, 14, 1300, W * 1.6, H * 1.6, .7); milky(g, .55, -.25); });
       S.layer(5, g => { g.lineWidth = 1; for (let i = 0; i < 18; i++) { const o = objs[i + 1]; g.strokeStyle = "rgba(127,216,255,.10)"; g.beginPath(); for (let k = 0; k <= 64; k++) { const [x, y] = proj(o.R, k / 64 * TAU, o.inc, o.node); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } });
       drawPts(false);
-      S.layer(5, g => { glow(g, cx, cy, re * 1.5, "#3f8fff", .12); drawPlanet(g, S.planets, cx, cy, re, { rot: 1.2 + t * .03, tilt: .4, sun: [-.8, .3, .5], cloudRot: t * .01 }); });
+      S.layer(5, g => earthX(g, S, cx, cy, re, { rot: 1.2 + t * .03, tilt: .4, sun: [-.8, .3, .5], cloudRot: t * .01 }));
       drawPts(true);
       // collision flashes
       S.layer(5, g => { for (const e of evs) { const a = 1 - inv(e.te, e.te + .7, t); if (t < e.te || a <= 0) continue; const par = objs[e.par], [x, y] = proj(par.R, par.th0 + par.w * e.te, par.inc, par.node);
@@ -287,3 +262,128 @@ function galleyWall(S, t, p, dur) {
   });
   S.post.temp = .2;
 }
+
+
+// ---------- the galley: 8 crew around one long table, warm pendant lamps, a lived-in kitchen wall ----------
+function galleyBack(g, sad) {
+  // wall gradient + panel bays
+  g.fillStyle = lgrad(g, 0, -H * .2, 0, H, [[0, "#1a2133"], [.6, "#232c40"], [1, "#151b29"]]); g.fillRect(-W, -H, W * 3, H * 3);
+  for (let i = -3; i < 12; i++) { const x = i * 230 - 60;
+    g.fillStyle = lgrad(g, x, 0, x + 220, 0, [[0, "#273149"], [.5, "#2c3650"], [1, "#222a3e"]]); rr(g, x + 6, H * .05, 218, H * .52, 10); g.fill();
+    g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 3; rr(g, x + 6, H * .05, 218, H * .52, 10); g.stroke();
+    g.strokeStyle = "rgba(160,190,240,.08)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 12, H * .05 + 4); g.lineTo(x + 218, H * .05 + 4); g.stroke(); }
+  // ceiling soffit with cable tray
+  g.fillStyle = "#0e131e"; g.fillRect(-W, -H, W * 3, H + H * .04); g.fillStyle = "#1b2232"; g.fillRect(-W, H * .02, W * 3, 18);
+  // food lockers (left), labelled drawers
+  const R = rng(41), labels = ["RICE", "BEANS", "OATS", "SOUP", "PASTA", "SALT", "TEA", "COFFEE", "SPICE", "FLOUR", "SUGAR", "MISC"];
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { const x = 70 + q * 132, y = H * .1 + r * 118;
+    g.fillStyle = lgrad(g, 0, y, 0, y + 104, [[0, "#3a455e"], [1, "#2c3549"]]); rr(g, x, y, 120, 104, 8); g.fill();
+    g.fillStyle = "rgba(0,0,0,.35)"; rr(g, x, y + 98, 120, 6, 3); g.fill();
+    g.fillStyle = "#d9d2c0"; rr(g, x + 18, y + 18, 84, 22, 4); g.fill();
+    text(g, labels[r * 4 + q], x + 60, y + 30, { size: 15, w: 700, col: "#2a2f3a", track: 2 });
+    g.fillStyle = "#8a96b0"; rr(g, x + 40, y + 70, 40, 8, 4); g.fill(); }
+  // rehydration station (right of lockers)
+  const sx = 640; g.fillStyle = "#30394f"; rr(g, sx, H * .12, 230, 330, 14); g.fill();
+  g.fillStyle = "#0b1220"; rr(g, sx + 26, H * .12 + 30, 178, 96, 8); g.fill();
+  text(g, "HOT WATER", sx + 115, H * .12 + 66, { size: 22, w: 700, col: "#7fd8ff", font: F.mono });
+  text(g, "RECYCLED", sx + 115, H * .12 + 98, { size: 15, w: 600, col: "rgba(127,216,255,.6)", font: F.mono });
+  for (let k = 0; k < 3; k++) { const x = sx + 52 + k * 64; g.fillStyle = "#9aa6bf"; rr(g, x - 10, H * .12 + 160, 20, 46, 6); g.fill(); g.fillStyle = ["#ff7a5a", "#7fd8ff", "#ffcf5a"][k]; circle(g, x, H * .12 + 226, 7); g.fill(); }
+  g.fillStyle = "#1c2333"; rr(g, sx + 20, H * .12 + 250, 190, 60, 8); g.fill();
+  // herb shelf with grow light (right)
+  const hx = W * .62; g.fillStyle = "#2a3247"; rr(g, hx, H * .1, 360, 210, 12); g.fill();
+  g.fillStyle = "rgba(255,90,210,.22)"; rr(g, hx + 10, H * .1 + 8, 340, 14, 6); g.fill();
+  for (let k = 0; k < 6; k++) { const x = hx + 36 + k * 56; plant(g, x, H * .1 + 186, .8, 1, k % 2 ? "#4fae54" : "#6cc860", 0); g.fillStyle = "#6b4a3a"; rr(g, x - 18, H * .1 + 180, 36, 18, 4); g.fill(); }
+  // photo board
+  const px = W * .82; g.fillStyle = "#4a3a2e"; rr(g, px, H * .1, 250, 190, 10); g.fill(); g.fillStyle = "#8a6a4e"; rr(g, px + 8, H * .1 + 8, 234, 174, 6); g.fill();
+  for (let k = 0; k < 6; k++) { const x = px + 22 + (k % 3) * 74 + (R() - .5) * 8, y = H * .1 + 20 + Math.floor(k / 3) * 80 + (R() - .5) * 8;
+    g.save(); g.translate(x + 30, y + 30); g.rotate((R() - .5) * .25); g.fillStyle = "#f2efe6"; g.fillRect(-30, -32, 60, 64);
+    g.fillStyle = ["#6aa0d8", "#e8a060", "#7ac08a", "#d87a8a", "#9a8ad8", "#e0c060"][k]; g.fillRect(-25, -27, 50, 42); g.fillStyle = "#d33"; circle(g, 0, -30, 4); g.fill(); g.restore(); }
+  // wainscot + floor
+  g.fillStyle = "#1d2435"; g.fillRect(-W, H * .58, W * 3, H); g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(-W, H * .58, W * 3, 3);
+  g.fillStyle = lgrad(g, 0, H * .7, 0, H * 1.2, [[0, "#171c29"], [1, "#0c0f17"]]); g.fillRect(-W, H * .7, W * 3, H);
+  // ambient occlusion along the ceiling line and corners
+  g.fillStyle = lgrad(g, 0, H * .03, 0, H * .2, [[0, "rgba(0,0,0,.55)"], [1, "rgba(0,0,0,0)"]]); g.fillRect(-W, H * .03, W * 3, H * .2);
+}
+function lamp(g, x, y, on, t) {
+  g.strokeStyle = "#0a0d14"; g.lineWidth = 4; g.beginPath(); g.moveTo(x, -H); g.lineTo(x, y - 40); g.stroke();
+  g.fillStyle = lgrad(g, x - 90, 0, x + 90, 0, [[0, "#2a3042"], [.45, "#59627a"], [1, "#1c2130"]]);
+  g.beginPath(); g.moveTo(x - 30, y - 44); g.lineTo(x + 30, y - 44); g.lineTo(x + 92, y + 8); g.lineTo(x - 92, y + 8); g.closePath(); g.fill();
+  g.fillStyle = on > 0 ? `rgba(255,236,200,${.55 + .45 * on})` : "#3a3f4d"; ell(g, x, y + 8, 90, 10); g.fill();
+  if (on > 0) glow(g, x, y + 14, 220, "#ffd9a0", .55 * on);
+}
+function galleyRoom(S, sh, mood, sad, beard) {
+  const { t, p } = S, dur = S.dur;
+  const on1 = sad ? .35 : 1, on2 = sad ? 0 : 1;
+  S.cam = camAt({ from: { x: -30, y: 0, z: 1.0 }, to: { x: 30, y: -8, z: 1.06 } }, p, E.io2);
+  // back wall + window
+  S.layer(1.9, g => {
+    g.drawImage(cachedBack(sad), -W * .25, -H * .1);
+    // porthole with Earth
+    const wx = 1000, wy = H * .25, wr = 112; g.fillStyle = "#05070d"; circle(g, wx, wy, wr); g.fill();
+    g.save(); circle(g, wx, wy, wr - 4); g.clip(); const R = rng(5); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.3 + R() * .6})`; g.fillRect(wx - wr + R() * wr * 2, wy - wr + R() * wr * 2, 1.6, 1.6); }
+    drawPlanet(g, S.planets, wx + 26, wy + 10, 48, { rot: 2 + t * .02, tilt: .4, sun: [-.7, .3, .6], cloudRot: t * .01, lights: 1 }); g.restore();
+    g.strokeStyle = "#8d98b0"; g.lineWidth = 16; circle(g, wx, wy, wr + 4); g.stroke(); g.strokeStyle = "#4a536a"; g.lineWidth = 4; circle(g, wx, wy, wr + 14); g.stroke();
+    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; g.fillStyle = "#c7cfdf"; circle(g, wx + Math.cos(a) * (wr + 4), wy + Math.sin(a) * (wr + 4), 3); g.fill(); }
+    if (sad) { g.fillStyle = "rgba(3,6,14,.45)"; g.fillRect(-W, -H, W * 3, H * 3); }
+  });
+  // lamps + light pools
+  S.layer(1.25, g => {
+    lamp(g, W * .34, H * .2, on1, t); lamp(g, W * .66, H * .2, on2, t);
+    g.save(); g.globalCompositeOperation = "lighter";
+    for (const [x, on] of [[W * .34, on1], [W * .66, on2]]) if (on > 0) { g.fillStyle = rgrad(g, x, H * .62, 0, 520, [[0, `rgba(255,200,140,${.16 * on})`], [1, "rgba(255,200,140,0)"]]); ell(g, x, H * .62, 560, 160); g.fill();
+      g.fillStyle = lgrad(g, 0, H * .2, 0, H * .62, [[0, `rgba(255,220,170,${.035 * on})`], [1, "rgba(255,220,170,0)"]]); g.beginPath(); g.moveTo(x - 80, H * .22); g.lineTo(x + 80, H * .22); g.lineTo(x + 420, H * .64); g.lineTo(x - 420, H * .64); g.closePath(); g.fill(); }
+    g.restore();
+  });
+  // the table and the crew
+  S.layer(1.0, g => {
+    const L = { a: -Math.PI / 2 - .2, rim: sad ? "#b9c6e0" : "#ffd7a0", rimA: sad ? .4 : .8, amt: sad ? .62 : .4, shadow: "#0d1226", cel: .3, tint: sad ? "#5a7aaa" : "#ff9a40", tintA: sad ? .08 : .05 };
+    const laugh = mood === "laugh" ? sstep(.6, 1.1, t) : mood === "goodthing" ? sstep(2.0, 2.6, t) * .45 : mood === "dinner" ? .25 + .15 * Math.sin(t * .7) : 0;
+    const crewP = (k, i) => { const P = A.sit(t + i * 1.7, i); P.armF = [1.05, .95]; P.armB = [1.0, 1.0];
+      P.smile = sad ? -.25 : lerp(.15, 1, laugh); P.open = laugh * (.35 + .3 * Math.abs(Math.sin(t * 9 + i))); P.head += laugh * Math.sin(t * 8 + i) * .05 - .04; P.look = [i % 2 ? -.6 : .6, -.1];
+      if (mood === "joke") { P.smile = i === 2 ? .05 : -.05; P.brow = i === 0 ? .5 : -.1; P.look = [-.9, -.2]; P.open = 0; }
+      if (sad) { P.head = .26; P.look = [.2, .9]; P.brow = -.35; P.open = 0; P.lid = .35; }
+      if (mood === "goodthing" && k === "priya") { P.smile = .85; P.open = t > 1.0 && t < 2.6 ? .35 * Math.abs(Math.sin(t * 8)) : 0; P.look = [-.6, -.2]; P.head = -.05; }
+      return P; };
+    const cr = k => Object.assign({}, CREW[k], beard && !["priya", "doc", "amara", "cmdr"].includes(k) ? { beard: Math.max(CREW[k].beard || 0, beard) } : {});
+    // back row: four seated facing camera, the table hides their legs
+    const backY = H * .65, back = [["kenji", W * .3], ["priya", W * .43], ["sam", W * .57], ["doc", W * .7]];
+    back.forEach(([k, x], i) => person(g, { x, y: backY, sc: .92, c: cr(k), P: crewP(k, i), face: i < 2 ? 1 : -1, view: "front", slot: i % 3, light: L, shadow: false }));
+    // table in perspective: back edge narrower, thick front edge, light pools, items
+    const by = H * .63, fy = H * .8, bw = 700, fw = 980, cx = W * .5;
+    g.fillStyle = "rgba(0,0,0,.45)"; ell(g, cx, fy + 120, fw * .62, 40); g.fill();
+    g.fillStyle = lgrad(g, 0, by, 0, fy, [[0, sad ? "#3c4558" : "#4a5268"], [1, sad ? "#2c3344" : "#363d50"]]);
+    g.beginPath(); g.moveTo(cx - bw, by); g.lineTo(cx + bw, by); g.lineTo(cx + fw, fy); g.lineTo(cx - fw, fy); g.closePath(); g.fill();
+    // light pools on the table top
+    g.save(); g.clip(); g.globalCompositeOperation = "lighter";
+    for (const [x, on] of [[W * .34, on1], [W * .66, on2]]) if (on > 0) { g.fillStyle = rgrad(g, x, (by + fy) / 2, 0, 420, [[0, `rgba(255,214,160,${.22 * on})`], [1, "rgba(255,214,160,0)"]]); ell(g, x, (by + fy) / 2, 440, 120); g.fill(); }
+    g.restore();
+    g.fillStyle = "rgba(255,230,190,.25)"; g.beginPath(); g.moveTo(cx - bw, by); g.lineTo(cx + bw, by); g.lineTo(cx + bw + 6, by + 4); g.lineTo(cx - bw - 6, by + 4); g.fill();
+    g.fillStyle = lgrad(g, 0, fy, 0, fy + 46, [[0, "#2a3042"], [1, "#151925"]]); g.fillRect(cx - fw, fy, fw * 2, 46);
+    g.fillStyle = "rgba(255,240,210,.18)"; g.fillRect(cx - fw, fy, fw * 2, 3);
+    // placemats, trays and mugs for the back row, and a centrepiece pot
+    back.forEach(([k, x]) => { const mx = x + (x - cx) * .08; g.fillStyle = sad ? "rgba(20,26,40,.55)" : "rgba(120,70,40,.45)"; g.beginPath(); g.moveTo(mx - 110, by + 18); g.lineTo(mx + 110, by + 18); g.lineTo(mx + 124, by + 70); g.lineTo(mx - 124, by + 70); g.closePath(); g.fill(); });
+    const small = mood === "silent" || mood === "goodthing" ? .8 : 1.1;
+    back.forEach(([k, x], i) => { tray(g, x + (x - cx) * .08, by + 38, small); if (i % 2 === 0) mug(g, x + 70, by + 34, 1, ["#e9e4da", "#d94a3a"][i / 2], sad ? 0 : 1, t + i); });
+    g.fillStyle = "#7a5040"; rr(g, cx - 26, by + 46, 52, 36, 6); g.fill(); plant(g, cx, by + 50, .9, 1, "#5fbf5a", t);
+    if (mood === "goodthing" || mood === "silent") for (let k = 0; k < 3; k++) { g.fillStyle = "#d9412f"; circle(g, cx - 14 + k * 14, by + 28 - (k % 2) * 10, 7); g.fill(); }
+    // front row: three seen from behind, close to camera
+    const fr = [["tomas", W * .33], ["amara", W * .52], ["you", W * .71]];
+    fr.forEach(([k, x], i) => { const P = crewP(k, i + 4); person(g, { x, y: H * 1.04, sc: 1.18, c: cr(k), P, face: i === 0 ? 1 : -1, view: "back", slot: i % 3, light: L, shadow: false }); });
+    // the commander stands at the head of the table (left)
+    const P = A.idle(t, 9);
+    if (sad) { P.armF = [.4, .9]; P.smile = -.2; P.look = [.4, .7]; P.head = .2; P.brow = -.3; P.lid = .3; }
+    else { P.armF = [1.35 + Math.sin(t * 2) * .05, 1.2]; P.smile = mood === "joke" ? .75 : .8; P.brow = .6;
+      P.open = mood === "joke" ? .35 * Math.abs(Math.sin(t * 7)) * sstep(1.5, 1.7, t) * (1 - sstep(4.6, 4.9, t)) : laugh * .5; P.look = [.6, 0]; }
+    person(g, { x: W * .14, y: H * .93, sc: 1.0, c: cr("cmdr"), P, face: 1, slot: 2, light: L, prop: sad ? null : (g2, hx, hy) => mug(g2, hx + 16, hy + 12, 1.2, "#ffcf5a", 1, t) });
+    if (mood === "goodthing") { const k = E.outBack(clamp((t - 1.0) / .5)) * (1 - sstep(dur - .5, dur - .1, t)); if (k > 0) {
+      const s2 = "“The tomatoes are red.”"; g.font = "600 40px " + F.display; const w2 = g.measureText(s2).width + 90, bx = W * .43, by2 = H * .3;
+      g.save(); g.translate(bx, by2 + 60); g.scale(k, k); g.translate(-bx, -by2 - 60); g.globalAlpha = clamp(k);
+      g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 30; g.shadowOffsetY = 10; g.fillStyle = "#f3efe4"; rr(g, bx - w2 / 2, by2 - 48, w2, 96, 48); g.fill(); g.shadowColor = "transparent";
+      g.beginPath(); g.moveTo(bx - 10, by2 + 40); g.lineTo(bx - 4, by2 + 100); g.lineTo(bx + 34, by2 + 44); g.fill();
+      text(g, s2, bx, by2, { size: 40, w: 600, col: "#1b2030" }); g.restore(); } }
+  });
+}
+const _gb = {};
+function cachedBack(sad) { const k = sad ? 1 : 0; if (_gb[k]) return _gb[k];
+  const c = document.createElement("canvas"); c.width = W * 1.5; c.height = H * 1.2; const g = c.getContext("2d");
+  g.translate(W * .25, H * .1); galleyBack(g, sad); return (_gb[k] = c); }

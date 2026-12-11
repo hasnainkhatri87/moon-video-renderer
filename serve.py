@@ -27,5 +27,5 @@ class H(SimpleHTTPRequestHandler):
     def copyfile(self, src, dst):
         try: super().copyfile(src, dst)
         except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError): pass
-port = int(sys.argv[1]) if len(sys.argv) > 1 else 8770
+port = int(sys.argv[1]) if len(sys.argv) > 1 else 8780
 ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()

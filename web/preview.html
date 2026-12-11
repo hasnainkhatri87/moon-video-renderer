@@ -11,8 +11,8 @@
   p.sub { margin: 0 0 14px; color: #8d99ad; }
   .stage { position: relative; }
   canvas#out { width: 100%; aspect-ratio: 16/9; display: block; background: #000; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-  #sub { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; pointer-events: none; }
-  #sub span { background: rgba(0,0,0,.62); color: #fff; font: 500 22px "Segoe UI", sans-serif; padding: 4px 12px; border-radius: 6px; line-height: 1.6; box-decoration-break: clone; }
+  #sub { position: absolute; left: 0; right: 0; bottom: 1.2%; text-align: center; pointer-events: none; }
+  #sub span { background: rgba(0,0,0,.62); color: #fff; font: 500 19px "Segoe UI", sans-serif; padding: 4px 12px; border-radius: 6px; line-height: 1.6; box-decoration-break: clone; }
   .bar { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
   button { background: #1b2333; color: #fff; border: 1px solid #2c3850; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
   button:hover { background: #24304a; } button.on { border-color: #ffcf5a; color: #ffcf5a; }
@@ -36,7 +36,7 @@
   import { boot } from "./main.js";
   const out = document.getElementById("out");
   const TL = await boot(out, new URLSearchParams(location.search).get("tl") || "timeline.json");
-  const au = new Audio("mix.m4a"); au.preload = "auto";   // served with HTTP Range support (serve.py) so seeking works
+  const au = window.au = new Audio("mix.m4a"); au.preload = "auto";   // served with HTTP Range support (serve.py) so seeking works
   let t = 0, playing = false, last = performance.now(), frames = 0, fpsT = last, cc = true;
   const $ = id => document.getElementById(id), seek = $("seek"), tc = $("tc"), btn = $("play"), subEl = $("sub");
   const fmt = x => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");

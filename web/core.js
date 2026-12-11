@@ -6,6 +6,8 @@ export const lerp = (a, b, k) => a + (b - a) * k;
 export const inv = (a, b, x) => clamp((x - a) / (b - a));
 export const sstep = (a, b, x) => { const k = inv(a, b, x); return k * k * (3 - 2 * k); };
 export const fract = x => x - Math.floor(x);
+// global clock (seconds into the timeline), set by the engine each frame: lets shared art animate subtly (twinkle) without new params
+export const CLOCK = { t: 0 };
 
 // easing
 export const E = {
@@ -42,10 +44,20 @@ export function fbm1(x, oct = 4) { let v = 0, a = .5, f = 1; for (let i = 0; i <
 export function fbm2(x, y, oct = 4) { let v = 0, a = .5, f = 1; for (let i = 0; i < oct; i++) { v += a * noise2(x * f + i * 7.1, y * f - i * 3.7); f *= 2.03; a *= .5; } return v; }
 
 // colour
-export function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+// parse "#rgb", "#rrggbb", "rgb(..)" or "rgba(..)" (memoised: called a lot by the shading code)
+const RGBM = new Map();
+export function rgb(c) {
+  let v = RGBM.get(c); if (v) return v;
+  if (c[0] === "#") { let h = c.slice(1); if (h.length === 3) h = h.replace(/./g, "$&$&"); const n = parseInt(h.slice(0, 6), 16); v = [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  else { const m = c.match(/[\d.]+/g) || [0, 0, 0]; v = [+m[0], +m[1], +m[2]]; }
+  if (RGBM.size > 6000) RGBM.clear(); RGBM.set(c, v); return v;
+}
+const MIXM = new Map();
 export function mix(c1, c2, k, a = 1) {
+  const key = c1 + "|" + c2 + "|" + k + "|" + a; let v = MIXM.get(key); if (v) return v;
   const A = rgb(c1), B = rgb(c2);
-  return `rgba(${Math.round(lerp(A[0], B[0], k))},${Math.round(lerp(A[1], B[1], k))},${Math.round(lerp(A[2], B[2], k))},${a})`;
+  v = `rgba(${Math.round(lerp(A[0], B[0], k))},${Math.round(lerp(A[1], B[1], k))},${Math.round(lerp(A[2], B[2], k))},${a})`;
+  if (MIXM.size > 8000) MIXM.clear(); MIXM.set(key, v); return v;
 }
 export function rgba(hex, a) { const [r, g, b] = rgb(hex); return `rgba(${r},${g},${b},${a})`; }
 export function shade(hex, k) { return k >= 0 ? mix(hex, "#ffffff", k) : mix(hex, "#000000", -k); }
@@ -106,11 +118,14 @@ export function noiseTile(key, size, fn) {
 // d > 1 farther (moves less), d < 1 nearer (moves more). d = Infinity: fixed (sky).
 export class Stage {
   constructor(g) { this.g = g; this.cam = { x: 0, y: 0, z: 1, r: 0 }; this.t = 0; this.p = 0; this.dur = 1; this.fx = {}; }
+  // opt.soft (0..1 resolution factor, e.g. .45): cheap depth-of-field by down/up-sampling the layer (no filter).
+  // this.dof: default soft factor applied to far, non-sky layers (2.05 < d < 6) when the engine enables it for a shot.
   layer(d, fn, opt = {}) {
     const g0 = this.g, c = this.cam;
     const f = d === Infinity ? 0 : 1 / d, k = 1 + (c.z - 1) * (d === Infinity ? .04 : f);
+    const soft = opt.blur > .3 ? 0 : opt.soft ?? (this.dof && d > 2.05 && d < 6 ? this.dof : 0);
     let g = g0, cv = null;
-    if (opt.blur > .3 || opt.alpha !== undefined && opt.alpha < 1 || opt.comp) {
+    if (opt.blur > .3 || opt.alpha !== undefined && opt.alpha < 1 || opt.comp || soft) {
       [cv, g] = scratch("layer" + (opt.slot || 0)); this.g = g;
     }
     g.save();
@@ -118,10 +133,13 @@ export class Stage {
     fn(g);
     g.restore();
     if (cv) {
-      this.g = g0; g0.save();
+      this.g = g0;
+      let img = cv;
+      if (soft) { const sw = Math.round(W * soft), shh = Math.round(H * soft), [dc, dg] = scratch("dof", sw, shh); dg.imageSmoothingQuality = "medium"; dg.drawImage(cv, 0, 0, sw, shh); img = dc; }
+      g0.save();
       if (opt.blur > .3) g0.filter = `blur(${opt.blur.toFixed(1)}px)`;
       g0.globalAlpha = opt.alpha ?? 1; if (opt.comp) g0.globalCompositeOperation = opt.comp;
-      g0.drawImage(cv, 0, 0); g0.restore();
+      if (soft) { g0.imageSmoothingQuality = "medium"; g0.drawImage(img, 0, 0, W, H); } else g0.drawImage(img, 0, 0); g0.restore();
     }
   }
   // screen-space drawing (HUD, cards): no camera
