@@ -2,6 +2,7 @@
 /*
 !/web/
 !/render.py
+!/shrink.py
 !/.github/
 !/.gitignore
 /web/voice.m4a
