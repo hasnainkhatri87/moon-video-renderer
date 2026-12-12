@@ -14,7 +14,7 @@ NF = int(round(DUR * FPS))
 chunks = []
 f = int(T0 * FPS)
 while f < min(NF, int(round(T1 * FPS))):
-    n = min(int(CHS * FPS), int(round(T1 * FPS)) - f); chunks.append((f, n)); f += n
+    n = min(int(CHS * FPS), min(NF, int(round(T1 * FPS))) - f); chunks.append((f, n)); f += n
 
 # cloud sharding: SHARD=k/n renders every n-th chunk starting at k
 if os.environ.get("SHARD"):
